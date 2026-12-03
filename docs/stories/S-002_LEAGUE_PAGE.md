@@ -1,6 +1,6 @@
 # S-002 · Browse the league by conference and division
 
-> **Status:** Checking · 2026-11-24
+> **Status:** Done · 2026-11-25
 >
 > **Kind:** Story · **Feature:** F-02 · **Milestone:** M1 · **Size:** S · **Needs:** S-001
 
@@ -43,7 +43,7 @@ How the tests read the page (`tests/UI.Tests/League/LeaguePageTests.cs`):
 - [x] You, then Claude at your request (2026-11-24): the page, until the tests pass. The four `LeaguePageTests` pass.
 - [x] Claude: each test proven to fail on a planted bug; the page checked in a visible pane in Dark and Light with several team colors, at 1,280 px and under 1,100 px
 - [x] Docs: F-02 §8, the League page as built
-- [ ] You: `./build.ps1` green, then one commit: `(feat) *league* : browse the league by conference and division (S-002)`. The crest blocker is cleared (2026-11-25): the owner keeps the top bar's 28 px crest, so S-001 #4 and then its test now say 28, and all 284 UI tests pass. Stop `watch: DevHost` before `./build.ps1`: it locks the DevHost's DLLs.
+- [x] You: `./build.ps1` green, then one commit: `(feat) *league* : browse the league by conference and division (S-002)`. The crest blocker is cleared (2026-11-25): the owner keeps the top bar's 28 px crest, so S-001 #4 and then its test now say 28, and all 284 UI tests pass. Stop `watch: DevHost` before `./build.ps1`: it locks the DevHost's DLLs.
 
 ## Built
 

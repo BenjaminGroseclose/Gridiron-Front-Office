@@ -65,7 +65,7 @@ The rest of M1 is story cards, in the order of work. A card's status is one word
 | Card | Outcome | Status |
 | --- | --- | --- |
 | [S-001](../stories/S-001_HOME_AND_TOP_BAR.md) | Home at `/home`, and the top bar names your team (half-built; finishing it makes `main` build again) | ✅ Done · 2026-11-19 |
-| [S-002](../stories/S-002_LEAGUE_PAGE.md) | Browse the league by conference and division | Checking · 2026-11-24 |
+| [S-002](../stories/S-002_LEAGUE_PAGE.md) | Browse the league by conference and division | ✅ Done · 2026-11-25 |
 | [S-003](../stories/S-003_TEAM_PAGE.md) | Every team has a page | Draft · 2026-11-19 |
 | [S-004](../stories/S-004_HOME.md) | Home shows your team | Draft · 2026-11-19 |
 | [S-005](../stories/S-005_PLAYER_PAGE.md) | A player's full profile | Draft · 2026-11-19 |
