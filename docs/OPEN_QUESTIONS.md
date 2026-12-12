@@ -76,7 +76,7 @@ A live SQLite database in a OneDrive-synced folder is a corruption risk.
 | **M11** | [Q-22](#q-22-name--trademark-check), [Q-23](#q-23-steam-deck) |
 | **Before any macOS work** | [Q-06](#q-06-macos-ever) |
 
-**Resolved:** Q-04, Q-05, Q-09, Q-24, Q-25, Q-28, Q-29, Q-30 (2026-10-13) and Q-01, Q-02, Q-03, Q-07, Q-08, Q-10 … Q-21, Q-26, Q-27 (2026-10-14).
+**Resolved:** Q-04, Q-05, Q-09, Q-24, Q-25, Q-28, Q-29, Q-30 (2026-10-13) and Q-01, Q-02, Q-03, Q-07, Q-08, Q-10 … Q-21, Q-26, Q-27 (2026-10-14), Q-31 (2026-10-19) and Q-32 (2026-12-12).
 
 ---
 
@@ -178,3 +178,6 @@ A live SQLite database in a OneDrive-synced folder is a corruption risk.
 
 ### Q-31: Screen readers can't see the page (the composition control)
 - **Resolved (2026-10-19):** *"Option 3"*: screen readers aren't supported in 1.0, and everything else in accessibility stays → [D-071](DECISIONS.md#d-071-screen-readers-arent-supported-in-10).
+
+### Q-32: When are online leagues built?
+- **Resolved (2026-12-12):** *"Seats first, rest after M3"*: S-012 is built right after M1's exit, and S-013 to S-017 after M3. The "With several GMs" section in each later spec is still proposed → [D-106](DECISIONS.md#d-106-the-seats-are-built-right-after-m1-and-the-league-server-after-m3).

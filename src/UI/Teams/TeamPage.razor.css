@@ -1,0 +1,70 @@
+/* The four cap tiles in a row, two by two under 900 px (S-003 #5) */
+.gfo-team-tiles {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 16px;
+}
+
+@media (width < 900px) {
+	.gfo-team-tiles {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+/* The top cap hits beside the roster, one column under 1,100 px. minmax(0, …) keeps a long name from widening its column. */
+.gfo-team-columns {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+	gap: 24px;
+	align-items: start;
+}
+
+@media (width < 1100px) {
+	.gfo-team-columns {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+.gfo-team-list {
+	display: grid;
+	gap: 8px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+/* A row: the position pill, the number, the name, the OVR chip and the cap hit, each in its own column so the lines
+   line up down the list. The pill column fits EDGE, the widest. */
+.gfo-team-row {
+	display: grid;
+	align-items: center;
+	gap: 12px;
+}
+
+.gfo-team-row.is-cap {
+	grid-template-columns: 52px minmax(0, 1fr) auto;
+}
+
+.gfo-team-row.is-roster {
+	grid-template-columns: 52px 28px minmax(0, 1fr) auto 72px;
+}
+
+.gfo-team-name {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.gfo-team-number {
+	color: var(--colorNeutralForeground2);
+	text-align: right;
+}
+
+.gfo-team-money {
+	text-align: right;
+}
+
+/* The pill keeps its own width rather than stretching to its column */
+.gfo-team-row ::deep .gfo-position-pill {
+	justify-self: start;
+}

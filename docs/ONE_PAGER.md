@@ -85,6 +85,7 @@ Build a dynasty, keep the cap healthy for years, satisfy (or outlast) your owner
 | 4 | **Live Events.** The draft's real-time engine reused for the Free Agency Frenzy and, if that proves the pattern, Trade Deadline Day. | Accepted ([D-046](DECISIONS.md#d-046-live-events-fa-frenzy-committed-deadline-day-conditional)) |
 | 5 | **Film Room.** Every result is explainable: key matchups, win probability swings, efficiency analytics. | Proposed |
 | 6 | **The Owner's Box.** Owner personalities, mandates, job security. You can be fired and continue your career elsewhere. | Proposed |
+| 7 | **Online leagues with friends.** The same league on a server one of you hosts: everyone drafts in the same room, on the same clock, and the AI covers for whoever's away. | Accepted ([D-105](DECISIONS.md#d-105-online-leagues-come-into-scope-a-league-server-you-host-for-a-league-of-friends)); the server is built after M3 ([D-106](DECISIONS.md#d-106-the-seats-are-built-right-after-m1-and-the-league-server-after-m3)) |
 
 Full design: [STANDOUT_FEATURES.md](STANDOUT_FEATURES.md).
 
@@ -112,12 +113,15 @@ Full design: [STANDOUT_FEATURES.md](STANDOUT_FEATURES.md).
 | Play-calling or controlling games | Breaks pillar 1. The user's role is GM + game plan ([D-009](DECISIONS.md#d-009-game-day-role-gm--game-plan)). |
 | 2D/3D animated games | Huge cost, and it isn't the fantasy. A drive chart plus play-by-play is enough. |
 | Real NFL teams, players or logos | Licensing. The game is built Steam-ready ([D-011](DECISIONS.md#d-011-release-posture-personal-first-steam-ready)). |
-| Multiplayer or online leagues | A single-writer local SQLite design. It would be a different product. |
+| Online leagues for strangers: matchmaking, accounts, a service we run | Online leagues are for friends who trust their host, on a league server one of them runs ([D-105](DECISIONS.md#d-105-online-leagues-come-into-scope-a-league-server-you-host-for-a-league-of-friends)). Anything more is a different product. |
 | A business sim (ticket prices, concessions, stadium building) | Classic scope trap that doesn't serve the GM fantasy ([D-041](DECISIONS.md#d-041-finances-owner-funded-staff-budget-in-m10-only)). |
 | Difficulty presets | The AI treats you exactly like any other team, and the team you pick is the difficulty dial ([D-042](DECISIONS.md#d-042-no-difficulty-presets-in-10)). |
 | A college football mode | A separate game. |
 | Mobile | Desktop-dense UI. Windows first. |
 | Configurable league size, season length or cap rules | Breaks the schedule formula and the league health gates, and multiplies test cases ([D-036](DECISIONS.md#d-036-league-settings-at-creation-are-gameplay-only-one-user-team)). |
+
+### Beside the milestones: online leagues
+A league of friends, about eight GMs, on a league server one of them hosts: each GM joins with an invite link and runs their team from a browser, and the AI runs the rest ([D-105](DECISIONS.md#d-105-online-leagues-come-into-scope-a-league-server-you-host-for-a-league-of-friends), [F-31](features/F-31_ONLINE_LEAGUES.md)). Its first slice is built before 1.0: the seats right after M1, the league server after M3 ([D-106](DECISIONS.md#d-106-the-seats-are-built-right-after-m1-and-the-league-server-after-m3)). How far the season, the draft and trades go online by 1.0 is settled in each of those features' specs.
 
 ### Maybe later (post-1.0)
 Commissioner/edit mode, modding, macOS, multiple user-controlled teams, halftime adjustments, a "RedZone" multi-game view, Steam Workshop.

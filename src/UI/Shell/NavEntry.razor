@@ -1,13 +1,27 @@
-@* One navigation item: a Regular icon at rest, Filled when active (VISUAL_DESIGN.md §7). *@
-<FluentNavItem Href="@Href" Match="@Match" Class="gfo-nav-item" ActiveClass="active gfo-nav-active"
-               IconRest="@IconCatalog.Create(Icon)" IconActive="@IconCatalog.Create(Icon, filled: true)">@Title</FluentNavItem>
+@* One navigation item: a Regular icon at rest, Filled when active (VISUAL_DESIGN.md §7). With an Href it's a link to a
+   place; without one it's a button that runs OnClick (Close league). *@
+<FluentNavItem Href="@Href" Match="@Match" OnClick="@OnClick" Class="@_class" ActiveClass="active gfo-nav-active"
+               IconRest="@IconCatalog.Create(Icon)" IconActive="@IconCatalog.Create(Icon, filled: true)"
+               @attributes="AdditionalAttributes">@Title</FluentNavItem>
 
 @code {
-    [Parameter, EditorRequired] public string Href { get; set; } = "";
+    private string _class = "gfo-nav-item";
+
+    /// <summary>Where the item goes; null for an action, which runs <see cref="OnClick"/> instead.</summary>
+    [Parameter] public string? Href { get; set; }
 
     [Parameter, EditorRequired] public string Title { get; set; } = "";
 
     [Parameter, EditorRequired] public IconName Icon { get; set; }
 
     [Parameter] public NavLinkMatch Match { get; set; } = NavLinkMatch.Prefix;
+
+    /// <summary>What an item without an Href does.</summary>
+    [Parameter] public EventCallback<MouseEventArgs> OnClick { get; set; }
+
+    [Parameter] public string? Class { get; set; }
+
+    [Parameter(CaptureUnmatchedValues = true)] public IReadOnlyDictionary<string, object>? AdditionalAttributes { get; set; }
+
+    protected override void OnParametersSet() => _class = Class is null ? "gfo-nav-item" : $"gfo-nav-item {Class}";
 }

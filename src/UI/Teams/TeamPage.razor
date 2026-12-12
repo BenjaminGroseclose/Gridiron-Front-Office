@@ -1,0 +1,138 @@
+@page "/team/{ID:int}"
+@using GridironFrontOffice.Application.Leagues
+@using GridironFrontOffice.Application.Players
+@using GridironFrontOffice.Core.IDs
+
+@inject ISaveManager Saves
+@inject NavigationManager Navigation
+@inject LeagueQueries Leagues
+@inject PlayerQueries Players
+
+@* Any team's page (S-003, F-02 §8, F-12 §8): its band, its strength, its cap, its biggest contracts and its roster. *@
+@if (Saves.Current is { } league)
+{
+	@if (_missing)
+	{
+		<PageTitle>@league.LeagueName · No such team</PageTitle>
+
+		@* Every page has an h1 for FocusOnNavigate; the empty state's title is the visible line *@
+		<h1 class="gfo-visually-hidden">No such team</h1>
+		<EmptyState Title="@($"There's no team {ID} in this league")" Icon="IconName.Board" data-testid="team-missing">
+			<ChildContent>Every team is on the League page.</ChildContent>
+			@* A link that looks like the empty state's action, as the load screen's is *@
+			<Actions><FluentAnchorButton Href="@Routes.League" Appearance="ButtonAppearance.Primary">Go to the League page</FluentAnchorButton></Actions>
+		</EmptyState>
+	}
+	else if (_team is null || _roster is null)
+	{
+		<FluentSpinner />
+	}
+	else
+	{
+		<PageTitle>@league.LeagueName · @_team.Identity.City @_team.Identity.Nickname</PageTitle>
+
+		@* Stretch: a vertical stack starts its children at their content's width, and the band and tiles fill the page *@
+		<FluentStack Orientation="Orientation.Vertical" HorizontalAlignment="HorizontalAlignment.Stretch" VerticalGap="24px">
+			@* The band is the route's team, in its own colors: a rival's page is the rival's, not yours (#1). It holds the
+			   crest, "City Nickname" as the page's h1 and the stadium (#2). Every other team name links to its page, but not
+			   this heading: it would only link to the page you're on (#3, D-102 #4). *@
+			<TeamHero Team="@_team.Identity" Kicker="@($"{_team.ConferenceName} · {_team.DivisionName}")"
+			          Subtitle="@Stadiums.Line(_team.StadiumName, _team.StadiumCapacity, _team.StadiumRoof)">
+				@* As the team picker shows it (#4) *@
+				<FluentStack VerticalAlignment="VerticalAlignment.Center" HorizontalGap="12px" Width="auto" data-testid="roster-strength">
+					<span>OVR <RatingChip Value="_team.RosterStrength.Overall" /></span>
+					<span>OFF <RatingChip Value="_team.RosterStrength.Offense" /></span>
+					<span>DEF <RatingChip Value="_team.RosterStrength.Defense" /></span>
+				</FluentStack>
+			</TeamHero>
+
+			@* The cap as the summary has it (#5, F-12 §8) *@
+			<div class="gfo-team-tiles" data-testid="cap-tiles">
+				<Stat Label="Cap" Value="@Money.Format(_team.Cap)" />
+				<Stat Label="Committed" Value="@Money.Format(_team.CapCommitted)" />
+				<Stat Label="Space" Value="@Money.Format(_team.CapSpace)" />
+				<Stat Label="Utilization" Value="@Utilization(_team.CapCommitted, _team.Cap)" />
+			</div>
+
+			<div class="gfo-team-columns">
+				@* The five largest cap hits, largest first (#6): the roster's rows already carry them *@
+				<FluentCard Width="100%" Shadow="CardShadow.None" Padding="@Padding.All5">
+					<FluentText As="TextTag.H2" Size="TextSize.Size400" Weight="TextWeight.Semibold" Block="true" Margin="@Margin.Bottom3">Top cap hits</FluentText>
+					<ol class="gfo-team-list" data-testid="top-cap-hits">
+						@foreach (var player in _topCapHits)
+						{
+							<li @key="player.PlayerID.Value" class="gfo-team-row is-cap">
+								<PositionPill Value="player.Position" />
+								<span class="gfo-team-name">@player.FirstName @player.LastName</span>
+								<span class="gfo-team-money gfo-num">@Money.Format(player.CapHit ?? 0)</span>
+							</li>
+						}
+					</ol>
+				</FluentCard>
+
+				@* The 53 active players, in the roster's order (position, then OVR). S-008 puts them in RosterGrid (#7). *@
+				<FluentCard Width="100%" Shadow="CardShadow.None" Padding="@Padding.All5">
+					<FluentText As="TextTag.H2" Size="TextSize.Size400" Weight="TextWeight.Semibold" Block="true" Margin="@Margin.Bottom3">Roster · @_roster.Count</FluentText>
+					<ol class="gfo-team-list" data-testid="roster">
+						@foreach (var player in _roster)
+						{
+							<li @key="player.PlayerID.Value" class="gfo-team-row is-roster">
+								<PositionPill Value="player.Position" />
+								<span class="gfo-team-number gfo-num">@player.JerseyNumber</span>
+								<span class="gfo-team-name">@player.FirstName @player.LastName</span>
+								<RatingChip Value="player.Overall" />
+								<span class="gfo-team-money gfo-num">@(player.CapHit is { } capHit ? Money.Format(capHit) : "—")</span>
+							</li>
+						}
+					</ol>
+				</FluentCard>
+			</div>
+		</FluentStack>
+	}
+}
+
+@code {
+	[Parameter] public int ID { get; set; }
+
+	private int _loaded = -1;
+	private TeamSummaryDto? _team;
+	private IReadOnlyList<PlayerRowDto>? _roster;
+	private IReadOnlyList<PlayerRowDto> _topCapHits = [];
+	private bool _missing;
+
+	// OnParametersSetAsync, not OnInitializedAsync: Blazor reuses the page between /team/3 and /team/7 (#9).
+	protected override async Task OnParametersSetAsync()
+	{
+		if (Saves.Current is null)
+		{
+			Navigation.NavigateTo(Routes.MainMenu, replace: true);   // #10
+			return;
+		}
+
+		if (ID == _loaded)
+		{
+			return;
+		}
+
+		(_loaded, _team, _roster, _topCapHits, _missing) = (ID, null, null, [], false);
+		var id = new TeamID(ID);
+
+		// On the thread pool (WP8 §7); a load the next team overtook is dropped
+		var team = await Task.Run(() => Leagues.GetTeamSummaryAsync(id));
+		IReadOnlyList<PlayerRowDto> roster = team is null ? [] : await Task.Run(() => Players.GetRosterAsync(id));
+		if (ID != id.Value)
+		{
+			return;
+		}
+
+		(_team, _roster, _missing) = (team, roster, team is null);   // #8: an unknown id reads null
+		_topCapHits = [.. roster.Where(p => p.CapHit is not null).OrderByDescending(p => p.CapHit).Take(5)];
+	}
+
+	/// <summary>Committed ÷ cap as a percentage to one decimal, rounded half up in integers: "97.3%", in every culture.</summary>
+	private static string Utilization(long committed, long cap)
+	{
+		var tenths = cap > 0 ? (committed * 1_000 + cap / 2) / cap : 0;
+		return string.Create(CultureInfo.InvariantCulture, $"{tenths / 10}.{tenths % 10}%");
+	}
+}

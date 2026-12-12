@@ -103,9 +103,28 @@ public sealed class MainNavTests : GfoTestContext
 
         var cut = Render<MainNav>();
 
-        var items = cut.FindAll(".fluent-navitem");
+        var items = cut.FindAll("a.fluent-navitem");   // the places; Close league is an action, a button
         items.Select(i => i.TextContent.Trim()).ShouldBe(["Home", "Roster", "League", "Settings"]);
         items.Single(i => i.ClassList.Contains("gfo-nav-active")).TextContent.Trim().ShouldBe(active);
+    }
+
+    [Fact]
+    public void Close_league_is_the_last_item_a_button_that_runs_OnClose()
+    {
+        var closes = 0;
+
+        var cut = Render<MainNav>(p => p.Add(n => n.OnClose, () => closes++));
+
+        var items = cut.FindAll(".fluent-navitem");
+        var close = items[^1];
+        close.GetAttribute("data-testid").ShouldBe("close-league", "Close league sits after the places, at the column's foot.");
+        close.TextContent.Trim().ShouldBe("Close league");
+        close.HasAttribute("href").ShouldBeFalse("It does something here rather than going somewhere.");
+        close.ClassList.ShouldNotContain("gfo-nav-active");
+
+        close.Click();
+
+        closes.ShouldBe(1);
     }
 }
 

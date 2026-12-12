@@ -265,6 +265,7 @@ None in M1: there are no actions. Every team, the user's included, gets its cont
   - It rounds half up on the magnitude, uses a real minus for a negative (`−$3.2M`, U+2212), and ignores the current culture.
   - It's a function, not a component, so a `Stat` tile takes its string. `MoneyField` (M4) will reuse it.
 - **Team page (WP9):** cap, committed, space and utilization as `Stat` tiles, the top five cap hits as a short list.
+  - **As built (S-003):** the tiles show `TeamSummaryDto`'s `Cap`, `CapCommitted` and `CapSpace` through `Money.Format`, and Utilization as committed ÷ cap to one decimal, rounded half up in integers ("97.3%", the same in every culture). The top five are the roster's rows (`GetRosterAsync`) with a cap hit, sorted by it, largest first: no query of their own.
 - No contract builder, no cap sheet, no cut preview: M4.
 
 ## 9. Calendar and phase integration

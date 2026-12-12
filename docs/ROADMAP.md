@@ -23,9 +23,12 @@
 flowchart TD
     M0["M0 · Foundations<br/>walking skeleton"] --> M1["M1 · The League Exists<br/>generate + browse"]
     M1 --> S1(["Spike S1 · Draft Room feel<br/>throwaway prototype"])
-    M1 --> M2["M2 · Sim Engine v1<br/>headless + SimLab"]
+    M1 --> O1(["Online · seats<br/>S-012"])
+    O1 --> M2["M2 · Sim Engine v1<br/>headless + SimLab"]
     M2 --> M3["M3 · Play a Season<br/>FIRST PLAYABLE"]
     M3 --> M4["M4 · Contracts & Cap"]
+    M3 --> O2(["Online · league server<br/>S-013 to S-017"])
+    O2 -. before its spec .-> M6
     M4 --> M5["M5 · Close the Loop<br/>full offseason + AI GMs v1"]
     M5 --> M6["M6 · Scouting & the Real-Time Draft<br/>MLP"]
     S1 -. informs .-> M6
@@ -327,6 +330,17 @@ Play 3 full seasons as a player, not as the developer. Then answer honestly, in 
 
 ### 🚦 Gate 2 · "Steam?"
 Is it fun for someone who isn't you? Have 3–5 external playtesters play two seasons. If they voluntarily keep playing, start F-29 (Steam integration). If not, it's still your game. That was always the first goal.
+
+---
+
+## Online leagues (beside the milestones)
+
+**Goal:** a league of friends on a league server one of them hosts ([D-105](DECISIONS.md#d-105-online-leagues-come-into-scope-a-league-server-you-host-for-a-league-of-friends), [F-31](features/F-31_ONLINE_LEAGUES.md)). **Plan and board:** [milestones/ONLINE_LEAGUES.md](milestones/ONLINE_LEAGUES.md).
+
+- **The first slice** is cards S-012 to S-017: seats, the server, joining by invite link, the commissioner's page, reconnecting, running at home. It ends with several browsers in one league, each seeing it as its own team.
+- **The rest arrives with its features:** advancing together with M3, the draft on one clock with M6, trades between GMs with M7.
+- **Its place in the order** ([D-106](DECISIONS.md#d-106-the-seats-are-built-right-after-m1-and-the-league-server-after-m3)): S-012 (seats) right after M1's exit, before M2. S-013 to S-017 (the league server) after M3, and before M6's spec is written. Gate 1 doesn't move: the game has to be fun alone first.
+- **Proposed:** from M2 on, each feature spec says what it does with several GMs (D-106 #3).
 
 ---
 

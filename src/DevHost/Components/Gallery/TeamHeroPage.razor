@@ -1,0 +1,47 @@
+@page "/_gallery/team-hero"
+@using System.Globalization
+@inject ISeedData Seed
+<PageTitle>Team hero · Gallery</PageTitle>
+
+<h1 class="gallery-title gfo-display">Team hero</h1>
+
+@* S-003 #12: every shipped team's band, by division. The band's colors are the team's, not the theme's, so they don't
+   change with the mode; the page around them does. The bands carry h1s here only because TeamHero's title is one. *@
+@foreach (var conference in Seed.TeamSet.Conferences)
+{
+    @foreach (var division in conference.Divisions)
+    {
+        <GallerySection Title="@($"{conference.Name} · {division.Name}")" Plain="true"
+                        Check="The fill is the team's own primary, never the tint. The kicker, the title and the stadium read in the on-color (white or near-black) at 4.5:1 or better, shown on the right. The crest's rim holds its edge on its own color. No letters behind the title.">
+            <div class="bands">
+                @foreach (var abbreviation in division.Teams)
+                {
+                    var team = _teams[abbreviation];
+                    var fill = AccentColors.Normalize(team.PrimaryColor);
+                    var on = AccentColors.OnAccent(fill);
+                    var contrast = AccentColors.Contrast(fill, on);
+                    <TeamHero Team="team" Kicker="@($"{conference.Name} · {division.Name}")"
+                              Subtitle="@Stadiums.Line(_stadiums[abbreviation], 68_500, Roof.Open)">
+                        <span class="band-note gfo-num">@fill · on @on · @contrast.ToString("0.00", CultureInfo.InvariantCulture):1</span>
+                    </TeamHero>
+                }
+            </div>
+        </GallerySection>
+    }
+}
+
+@code {
+    private Dictionary<string, TeamIdentityDto> _teams = [];
+    private Dictionary<string, string> _stadiums = [];
+
+    // The shipped team set as identities, numbered as LeagueWriter numbers them, so no league has to be open. The
+    // stadium names are a sample: a league's own come from generation.
+    protected override void OnInitialized()
+    {
+        _teams = Seed.TeamSet.Teams.Select(Identity).ToDictionary(t => t.Abbreviation, StringComparer.Ordinal);
+        _stadiums = Seed.TeamSet.Teams.ToDictionary(t => t.Abbr, t => $"{t.City} Field", StringComparer.Ordinal);
+    }
+
+    private static TeamIdentityDto Identity(TeamDefinition t, int index) => new(new TeamID(index + 1), t.Abbr, t.City,
+        t.Nickname, t.Colors.Primary, t.Colors.Secondary, t.Colors.Accent, t.Crest.Shape, t.Crest.Monogram, t.Crest.Stripe);
+}

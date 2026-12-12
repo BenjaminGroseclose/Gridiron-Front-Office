@@ -1,0 +1,10 @@
+.bands {
+	display: grid;
+	gap: 16px;
+}
+
+/* The band's own numbers, in its on-color like the rest of its text */
+.band-note {
+	font-size: 12.5px;
+	white-space: nowrap;
+}

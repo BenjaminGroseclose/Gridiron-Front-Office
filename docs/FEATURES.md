@@ -2,7 +2,7 @@
 
 > **Status:** Draft v1 · 2026-10-13
 >
-> A high-level breakdown of every feature (F-00 … F-30). Each entry covers the player value, MVP vs. later scope, dependencies and the AI counterpart. Detailed specs are written later in `docs/features/` using [the template](features/_TEMPLATE.md), right before each feature is built.
+> A high-level breakdown of every feature (F-00 … F-31). Each entry covers the player value, MVP vs. later scope, dependencies and the AI counterpart. Detailed specs are written later in `docs/features/` using [the template](features/_TEMPLATE.md), right before each feature is built.
 >
 > **Tiers:** 🟥 **Core** (required for the MLP at M6) · 🟧 **Differentiator** · 🟨 **Depth** (post-MLP, pre-1.0) · ⬜ **Future** (post-1.0) · ⚙️ **Engineering** (no player-facing change)
 
@@ -43,6 +43,7 @@
 | F-28 | Commissioner mode, editing & modding | ⬜ | Post-1.0 | — |
 | F-29 | Steam integration | ⬜ | Post-M11 gate | — |
 | F-30 | Source hosting & CI | ⚙️ Engineering | Later: recommended before M5, required before M11 | — |
+| F-31 | Online leagues (a league server for friends) | 🟧 | After M1 (seats), after M3 (the league server) | M3, M6, M7 |
 
 ### Dependency graph (simplified)
 
@@ -357,3 +358,13 @@ flowchart LR
 - [ ] (Optional) Release workflow: tag → Velopack build → GitHub Release (only needed for external playtesters).
 
 **Acceptance:** a PR that breaks the build, a test, an architecture rule or a banned API turns red. The nightly run produces downloadable reports.
+
+## 🟧 F-31: Online leagues
+**Spec:** [features/F-31_ONLINE_LEAGUES.md](features/F-31_ONLINE_LEAGUES.md) · **Plan and board:** [milestones/ONLINE_LEAGUES.md](milestones/ONLINE_LEAGUES.md) · Decided in [D-105](DECISIONS.md#d-105-online-leagues-come-into-scope-a-league-server-you-host-for-a-league-of-friends).
+
+- **Player value:** the same league with friends. About eight GMs each run a team from a browser, on a league server one of them hosts, and the AI runs the rest.
+- **When** ([D-106](DECISIONS.md#d-106-the-seats-are-built-right-after-m1-and-the-league-server-after-m3)): S-012 right after M1's exit, S-013 to S-017 after M3.
+- **The first slice (cards S-012 to S-017):** a league has seats instead of one user team; a server host serves one league; a GM joins with an invite link and picks a free team; the commissioner invites and removes GMs; a dropped connection comes back; the server runs at home with backups.
+- **Deepened with its features:** advancing together (ready-up, a deadline, the AI for an absent GM) with F-05 in M3; the draft on one clock with F-18 and F-26 in M6; trades and offers between GMs with F-19 in M7.
+- **AI counterpart:** a team without a seat is an AI team, with nothing new to build. From M3 the AI also makes an absent GM's required moves at a deadline.
+- **Out:** leagues for strangers, accounts, a service we run, a commissioner's file exchange.

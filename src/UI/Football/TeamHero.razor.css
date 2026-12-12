@@ -1,0 +1,50 @@
+/* The hero band (VISUAL_DESIGN.md §6): the team's primary as the fill and its on-color as the text. Both arrive
+   inline as custom properties from the team's data, so this sheet holds no raw hex. */
+.gfo-team-hero {
+	display: flex;
+	align-items: center;
+	gap: 20px;
+	padding: 28px 30px;
+	border-radius: var(--gfo-radius-l);
+	background: var(--gfo-team-fill);
+	color: var(--gfo-team-on-fill);
+}
+
+.gfo-team-hero-text {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+/* Display L (VISUAL_DESIGN.md §4). The weight is set here because Fluent's unlayered h1–h6 rule beats .gfo-display's 800. */
+.gfo-team-hero-title {
+	margin: 0;
+	font-size: 52px;
+	font-weight: 800;
+	color: inherit;
+}
+
+.gfo-team-hero-kicker,
+.gfo-team-hero-subtitle {
+	margin: 0;
+	font-size: 14px;
+	line-height: 20px;
+}
+
+.gfo-team-hero-kicker {
+	margin-bottom: 6px;
+	font-weight: 600;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+}
+
+.gfo-team-hero-subtitle {
+	margin-top: 8px;
+}
+
+/* Chips, a stat or a link, at the band's right end */
+.gfo-team-hero-right {
+	display: flex;
+	flex: 0 0 auto;
+	align-items: center;
+	gap: 16px;
+}

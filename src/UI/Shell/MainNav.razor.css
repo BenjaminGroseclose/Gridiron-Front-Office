@@ -1,8 +1,18 @@
 /* GFO's classes on Fluent's nav (FluentNav.Class, FluentNavItem.Class and ActiveClass), so this never reaches into
    Fluent's internals. VISUAL_DESIGN.md §6. */
 
-/* Even gutters: Fluent pads the column 10 px left and 4 px right. */
-.gfo-main-nav ::deep .gfo-nav { padding-inline: 8px; }
+/* The nav fills the column (Fluent's nav is a flex: 1 column), so its foot is the column's foot. */
+.gfo-main-nav {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+/* Even gutters: Fluent pads the column 10 px left and 4 px right, and nothing at the foot. */
+.gfo-main-nav ::deep .gfo-nav { padding-inline: 8px; padding-block-end: 8px; }
+
+/* Close league at the column's foot, apart from the places. On a short window the nav scrolls and it follows Settings. */
+.gfo-main-nav ::deep .gfo-nav .gfo-nav-close { margin-block-start: auto; }
 
 /* Room inside each pill for the indicator, so the icons line up 16 px in. Through .gfo-nav as well, to outrank Fluent's
    [density="small"] padding rule, which has the same weight and loads later. */

@@ -43,7 +43,7 @@
 | D-033 | Default teams: 32 curated franchises, real cities, original nicknames | **Accepted** |
 | D-034 | Ratings display: 0–99 with ranges, letter grades for potential | **Accepted** |
 | D-035 | Fictional colleges; teams and colleges as data files, user import in M11 | **Accepted** (versioning amended by D-077) |
-| D-036 | League settings at creation are gameplay-only; one user team | **Accepted** |
+| D-036 | League settings at creation are gameplay-only; one user team | **Accepted** (one user team amended by D-105) |
 | D-037 | Injury frequency setting, locked at creation | **Accepted** |
 | D-038 | No preseason games in 1.0 | **Accepted** |
 | D-039 | Play-by-play is kept; measure before pruning | **Accepted** |
@@ -112,6 +112,8 @@
 | D-102 | The Roster opens on your team and picks any team or all of them, and a position; the top bar names your team; the contract table runs from this season; every team name links to its page | **Accepted** |
 | D-103 | Work is planned as story cards; their tests come first | **Accepted** (status on the card too, by D-104) |
 | D-104 | A card's status is on the card and on the board: one word and a date | **Accepted** |
+| D-105 | Online leagues come into scope: a league server you host, for a league of friends | **Accepted** (when it's built: D-106) |
+| D-106 | The seats are built right after M1, and the league server after M3 | **Accepted** (#1, #2) / Proposed (#3: a "With several GMs" section in each spec) |
 
 ---
 
@@ -1012,3 +1014,25 @@
   3. **Anything more than the word** (what's blocking, what's left) goes in the card's Work list, never on the board.
 - **Options not taken:** the card only, with the board a plain list (one place, but no view of the milestone at a glance); the board only, with a link from each card (D-103 as it was: nothing to drift, but a click to see where a card stands).
 - **Consequences:** + A card says where it stands, and the board still shows the whole milestone. − The status is in two places: an edit that changes one and not the other leaves them disagreeing, so a check of the board compares them.
+
+## D-105: Online leagues come into scope: a league server you host, for a league of friends
+- **Status:** **Accepted** (owner, 2026-12-10 to 2026-12-12: *"So in an attempt to differeniate this application more, can we talk through how viable it would be to create online leagues?"*; on who plays: *"A friends league, 8 or so people who trust the host. I wouldn't think random people would join a league but maybe someday."*; between a hosted league and a commissioner's file exchange: *"I am interested in exploring hosted options."*; between an Azure VM and a server at home: *"Let's go with the home option, mostly because I might use it other things potentially"*; and *"lets actually create cards for changing this a online version"*). Amends [D-036](#d-036-league-settings-at-creation-are-gameplay-only-one-user-team) (one user-controlled team), the [one-pager](ONE_PAGER.md)'s scope and the [roadmap](ROADMAP.md). **When it's built** was open as [Q-32](OPEN_QUESTIONS.md#q-32-when-are-online-leagues-built), answered by [D-106](#d-106-the-seats-are-built-right-after-m1-and-the-league-server-after-m3).
+- **Why:** to set GFO apart. The one-pager ruled online leagues out as "a single-writer local SQLite design", and that isn't the obstacle: one writer per league file is enough for 32 GMs. Three things already fit. The DevHost serves the same screens to a browser from a server process, with the UI's state per connection. AI teams use the same commands as the user, so a remote GM is one more source of moves, and an absent GM's team can be run by the AI. And the Live clock (accelerate, never pause) is what a shared draft needs.
+- **Decision:**
+  1. **Online leagues are in scope, for a league of friends:** about eight GMs who trust whoever hosts. A league open to strangers isn't designed for.
+  2. **A hosted league server, not a file exchange.** One program holds the league's `.gfo`, runs the game and serves the screens to each GM's browser. A rating a GM shouldn't see never leaves the server.
+  3. **You host it at home first,** on a machine of your own behind a tunnel. It's the same program on a cloud VM if strangers or money ever arrive. There's no service of ours and there are no accounts: a GM joins with an invite link.
+  4. **It's planned as cards now:** the spec is [F-31](features/F-31_ONLINE_LEAGUES.md), the board is the [online plan](milestones/ONLINE_LEAGUES.md), and S-012 to S-017 cover what can be specified today (seats, the server, joining, the commissioner's page, reconnecting, running at home). What several GMs do with Advance, the draft and trades is specified with those features.
+- **Options not taken:** a commissioner's file exchange (no server to run, but the real-time draft becomes ranked lists, fog of war becomes an honor system or a second read path through the whole app, and every live mechanic needs a batch twin); an Azure VM (about $21 a month for a B1ms in East US in December 2026, against about $2 at home; App Service was out either way, because its storage is a network share and a WAL save needs a real disk); a service we run for strangers (accounts, uptime, moderation: a second business); friends connecting to the host's desktop app through Steam's relay (needs a client protocol, where a browser needs none); leaving it a post-1.0 idea.
+- **Consequences:** + Friends draft in the same room on the same clock, which a file-exchange league can't do. + An absent GM never stalls a league: the AI plays the team. − Scope, the plan's first risk ([C-1](OPEN_QUESTIONS.md#c-1-scope-is-the-real-enemy)): every feature from here has to say what it does with several GMs (D-106 #3). − A league trusts its host, who can open the file and read true ratings. − A league is always online: it stops when the host's power or internet does. − `SaveInfo.UserTeamID` gives way to seats ([S-012](stories/S-012_SEATS.md)), which touches every read model, the team pick and the load screen.
+
+## D-106: The seats are built right after M1, and the league server after M3
+- **Status:** **Accepted** for #1 and #2 (owner, 2026-12-12, answering [Q-32](OPEN_QUESTIONS.md#q-32-when-are-online-leagues-built) between its recommendation and all six cards now: *"Seats first, rest after M3"*). **Proposed** for #3, which the answer didn't name. Amends the [roadmap](ROADMAP.md) and the [online plan](milestones/ONLINE_LEAGUES.md).
+- **Why:** today the game is a league to browse, so an online league would be eight friends looking at rosters until there's a week to advance (M3). Only one card gets dearer by waiting: [S-012](stories/S-012_SEATS.md), because every feature built before it reads the single `SaveInfo.UserTeamID`, which two query classes and one command read today.
+- **Decision:**
+  1. **S-012 (seats) is built right after M1's exit, before M2.**
+  2. **S-013 to S-017 (the server, joining, the commissioner's page, reconnecting, running at home) are built after M3.** The draft's spec (M6) is the latest they can wait: it has to know the server it runs on.
+  3. **Proposed: from M2 on, each feature spec has one short section, "With several GMs":** who may do it, what an absent GM's team does, and what waits for everyone.
+  4. **Gate 1 doesn't move.** The game has to be fun alone first.
+- **Options not taken:** all six cards now (the server would be a demo until M3, and first playable moves back by six cards); everything after 1.0 (every feature from M2 to M11 is built for one GM and changed later).
+- **Consequences:** + The seat change lands while little reads the user's team. + First playable isn't held up by the server. − M2's and M3's features are built on seats with no server to prove them on: the first test with two GMs comes after M3. − Until #3 is confirmed, a spec can still be written for one GM.

@@ -14,7 +14,7 @@ Gridiron Front Office (GFO) is a single-player professional football franchise s
 |---|---|---|
 | 1 | [ONE_PAGER.md](ONE_PAGER.md) | What are we building, who is it for, and why will anyone care? |
 | 2 | [STANDOUT_FEATURES.md](STANDOUT_FEATURES.md) | What makes GFO different: the real-time draft, the modern UI, plus four proposed ideas |
-| 3 | [FEATURES.md](FEATURES.md) | The full feature catalog (F-00 … F-30): MVP vs. later, dependencies, AI counterparts |
+| 3 | [FEATURES.md](FEATURES.md) | The full feature catalog (F-00 … F-31): MVP vs. later, dependencies, AI counterparts |
 | 4 | [ROADMAP.md](ROADMAP.md) | The order we build in (M0 … M11) and the exit criteria for each milestone |
 | 5 | [VISUAL_DESIGN.md](VISUAL_DESIGN.md) | What GFO looks like: the Stadium direction, dark/light palettes, type, shape, signature elements |
 | 5b | [ARCHITECTURE.md](ARCHITECTURE.md) | Technical architecture overview: stack, solution layout, runtime model |
@@ -46,6 +46,7 @@ Gridiron Front Office (GFO) is a single-player professional football franchise s
 |---|---|
 | [milestones/M0_FOUNDATIONS.md](milestones/M0_FOUNDATIONS.md) | M0 in detail: ten work packages, every file and package that changes, risks, the exit checklist, and progress |
 | [milestones/M1_THE_LEAGUE.md](milestones/M1_THE_LEAGUE.md) | M1 in detail: the work packages, then **the board** (§3.1): the story cards still to build, and where each one stands |
+| [milestones/ONLINE_LEAGUES.md](milestones/ONLINE_LEAGUES.md) | Online leagues, beside the milestones: what the first slice gives, **its board** (§3, cards S-012 to S-017) and what waits for which feature |
 
 ### Story cards
 
@@ -57,6 +58,7 @@ Work is planned as story cards in [stories/](stories/) ([D-103](DECISIONS.md#d-1
 |---|---|
 | [features/F-02_LEAGUE_AND_TEAMS.md](features/F-02_LEAGUE_AND_TEAMS.md) | Accepted (M1): structure, the 32 default franchises, crests |
 | [features/F-03_PLAYERS.md](features/F-03_PLAYERS.md) | Accepted (M1): the player model, generation, the perception boundary |
+| [features/F-31_ONLINE_LEAGUES.md](features/F-31_ONLINE_LEAGUES.md) | Draft: seats, the league server, invite links, the commissioner |
 
 ### Templates
 

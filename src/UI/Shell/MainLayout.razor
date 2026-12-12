@@ -6,8 +6,8 @@
 @inject SaveActions Actions
 @inject GameStateStore State
 
-@* The layout both hosts use: the AppShell around the routed page. With a league open, the app bar names it and offers
-   Close league, and the navigation column shows. At the main menu (no league), the menu screens own the page: the app
+@* The layout both hosts use: the AppShell around the routed page. With a league open, the app bar names it and the
+   navigation column shows, with Close league at its foot. At the main menu (no league), the menu screens own the page: the app
    bar stays as the title bar but leaves the wordmark to the menu panel. It follows SaveOpened and SaveClosed, which
    arrive on the thread that finished the command, so the re-render is marshalled. *@
 <AppearanceSync />
@@ -27,12 +27,8 @@
 							}
 					</span>
         </Context>
-        <Actions>
-            <FluentButton Appearance="ButtonAppearance.Subtle" IconStart="@IconCatalog.Create(IconName.Dismiss)"
-                          OnClick="Actions.CloseAsync" data-testid="close-league">Close league</FluentButton>
-        </Actions>
         <Navigation>
-            <MainNav />
+            <MainNav OnClose="Actions.CloseAsync" />
         </Navigation>
         <ChildContent>
             <PageErrorBoundary>

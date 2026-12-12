@@ -83,7 +83,7 @@ A small parametric SVG, so 32 crests look like one family and can be read at 16 
 | `Stripe` | None, Bar, TwinBars, Chevron, Sash (one stripe, two stripes; the code can't use "Single" and "Double", which are .NET type names) |
 | Colors | Field = Primary; stripe = Secondary, clipped to the field; a rim in the Secondary, 4 units inside the edge; monogram = Accent, outlined in the Primary (a halo), or the Primary's on-color when the Accent is below 3:1 on it ([D-094](../DECISIONS.md#d-094-the-crest-gets-a-rim-and-a-halo-and-its-monogram-falls-back-below-31-potential-grades-take-the-rating-colors-the-bar-is-a-marker)) |
 
-- Rendered by `TeamMark` (`GridironFrontOffice.UI.Football`, M1 WP7) at the sizes used in grids (16–20 px) and cards (32–48 px), and on the Team page's hero band. The band's large "ghost" monogram is text, not a crest (WP9, [VISUAL_DESIGN.md §6](../VISUAL_DESIGN.md#6-signature-elements)).
+- Rendered by `TeamMark` (`GridironFrontOffice.UI.Football`, M1 WP7) at the sizes used in grids (16–20 px) and cards (32–48 px), and on the Team page's hero band (64 px, decorative). The band has no ghost monogram (S-003, [VISUAL_DESIGN.md §6](../VISUAL_DESIGN.md#6-signature-elements)).
 - **As built (M1 WP7):**
   - **The drawing:** `CrestGeometry` draws it in a 100 × 100 box: five fields, four stripes, and the monogram's size (52, 42 or 31 for one, two or three letters, about 82% of that in a diamond) and center. A longer monogram takes the three-letter size.
   - **The fallback:** the monogram takes `AccentColors.OnAccent(primary)` (white or `#0B0D12`, 4.5:1 on every primary) when its accent is below `TeamMark.MonogramContrast` (3.0). That is 15 of the 32 shipped teams.
@@ -141,7 +141,15 @@ None. Structure and identity are static data. (Every team, user or AI, is define
     - A card opens with the division name (12 px semibold, Muted, an `h3`), then its four `TeamLink`s with 24 px crests, 12 px apart.
     - One read of `GetStructureAsync`, on the thread pool.
     - Fluent's unlayered `h1`–`h6` rule sets weight Medium and beats `.gfo-display`'s 800, which sits in `@layer utilities`. So the page's scoped CSS sets the headings' weight itself.
-- **Team page header:** the **hero band** in the team's accent with the ghost monogram ([VISUAL_DESIGN.md](../VISUAL_DESIGN.md)), crest, city and nickname, and the stadium as a subtitle.
+- **Team page** (`/team/{id}`): the **hero band** in the team's own primary ([VISUAL_DESIGN.md §6](../VISUAL_DESIGN.md#6-signature-elements)), crest, city and nickname, and the stadium as a subtitle; then the team's strength, its cap ([F-12 §8](F-12_CONTRACTS.md#8-ui)), its top five cap hits and its roster.
+  - **As built (S-003, `UI/Teams/TeamPage.razor`, `UI/Football/TeamHero.razor`):**
+    - `TeamHero` paints any team's band from its `TeamIdentityDto`: the fill is the exact primary and the text `AccentColors.OnAccent`'s white or near-black (4.5:1 or better for all 32), both inline as `--gfo-team-fill` and `--gfo-team-on-fill`, so the stylesheet holds no hex. A rival's page is in the rival's colors, not yours.
+    - The band: the crest (64 px, decorative), a kicker "Heritage Conference · East", "City Nickname" as the page's `h1` (Display L), and the stadium as "Skyline Field · 82,500 · Open air" (`Stadiums.Line`, the same in every culture). No ghost monogram. The heading isn't a link (D-102 #4).
+    - The band's right end holds the roster strength as three chips, OVR, OFF and DEF, as the team picker shows them.
+    - Four `Stat` tiles in a row (two by two under 900 px): Cap, Committed, Space and Utilization.
+    - Two flat cards side by side (one column under 1,100 px): **Top cap hits** (position, name and cap hit of the five largest, largest first) and **Roster · 53** (position, number, name, OVR and cap hit, in the roster's order). S-008 replaces the roster list with `RosterGrid`.
+    - Two reads, the team's summary and its roster (`GetRosterAsync`), on the thread pool in `OnParametersSetAsync`: Blazor reuses the page from one team to the next, and a load the next id overtook is dropped.
+    - An unknown id shows an `EmptyState`, "There's no team 99 in this league", with a link to the League page. Without an open league the page goes to the main menu.
 - **New League wizard, team selection** (F-01): a grid of all 32 cards (crest, name, and from M5 the inherited situation).
 - **Theme tint:** taking over a team re-tints the app through `GfoThemeService` (accent from Primary, contrast-adjusted).
 - **Gallery:** `/_gallery/teams` (M1 WP7) renders all 32 crests from the shipped data, by division, at 96, 32 and 16 px and on their own color, with each team's shape, stripe and accent contrast ("→ on-color" below 3:1), in both modes. It's the manual QA view for §4.3.
