@@ -1,27 +1,25 @@
-/* The four cap tiles in a row, two by two under 900 px (S-003 #5) */
+/* The cap tiles two by two beside the top cap hits (the owner, 2026-12-12), each half the width. The tiles' rows share
+   the top five's height. One column under 1,100 px, where the tiles go back to a row of four. */
+.gfo-team-top {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 24px;
+}
+
 .gfo-team-tiles {
 	display: grid;
-	grid-template-columns: repeat(4, minmax(0, 1fr));
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	grid-auto-rows: 1fr;
 	gap: 16px;
 }
 
-@media (width < 900px) {
-	.gfo-team-tiles {
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-	}
-}
-
-/* The top cap hits beside the roster, one column under 1,100 px. minmax(0, …) keeps a long name from widening its column. */
-.gfo-team-columns {
-	display: grid;
-	grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-	gap: 24px;
-	align-items: start;
-}
-
 @media (width < 1100px) {
-	.gfo-team-columns {
+	.gfo-team-top {
 		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.gfo-team-tiles {
+		grid-template-columns: repeat(4, minmax(0, 1fr));
 	}
 }
 
@@ -67,4 +65,13 @@
 /* The pill keeps its own width rather than stretching to its column */
 .gfo-team-row ::deep .gfo-position-pill {
 	justify-self: start;
+}
+
+/* The roster strength on the band: a tray of the page's Ground with its own text color, so the chips and their labels
+   read the same on every team's fill */
+.gfo-team-strength {
+	padding: 8px 14px;
+	border-radius: var(--gfo-radius-m);
+	background: var(--colorNeutralBackground3);
+	color: var(--colorNeutralForeground1);
 }

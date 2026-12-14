@@ -1,21 +1,71 @@
 @page "/home"
+@using GridironFrontOffice.Application.Leagues
+@using GridironFrontOffice.Application.Players
+@using GridironFrontOffice.Core.Players
+
 @inject ISaveManager Saves
 @inject NavigationManager Navigation
-@inject SaveActions Actions
-@* The open league's home (S-001). Until S-004 it names the league and says what comes next. Without an open league it
-   goes back to the main menu, and a league without a user team goes to the picker. *@
+@inject LeagueQueries Leagues
+@inject PlayerQueries Players
 
+@* The open league's home (S-004, F-02 §8): a small dashboard for your team, the stub M3 turns into the real one. Your
+   team's band, where the season stands, your best players and your cap space. Without an open league it goes back to
+   the main menu, and a league without a user team goes to the picker (S-001). *@
 @if (Saves.Current is { } league)
 {
     <PageTitle>@league.LeagueName · Gridiron Front Office</PageTitle>
 
-    <h1 class="gfo-league-title gfo-display">@league.LeagueName</h1>
-    <EmptyState Title="Your league will live here" Icon="IconName.Trophy" data-testid="league-empty">
-        Teams, players and the season come next.
-    </EmptyState>
+    @if (_header?.UserTeam is not { } team || _best is null)
+    {
+        <FluentSpinner />
+    }
+    else
+    {
+        @* Stretch: a vertical stack starts its children at their content's width *@
+        <FluentStack Orientation="Orientation.Vertical" HorizontalAlignment="HorizontalAlignment.Stretch" VerticalGap="24px">
+            @* Your team's band, in its colors (#1): its name is the page's h1 and a link to your Team page *@
+            <TeamHero Team="@team.Identity" LinkTitle="true" Kicker="@($"{team.ConferenceName} · {team.DivisionName}")"
+                      Subtitle="@Stadiums.Line(team.StadiumName, team.StadiumCapacity, team.StadiumRoof)" />
+
+            <div class="gfo-home-top">
+                <FluentStack Orientation="Orientation.Vertical" HorizontalAlignment="HorizontalAlignment.Stretch" VerticalGap="16px">
+                    @* Where the season stands (#2): the date as the load screen writes dates, in the current culture *@
+                    <FluentCard Width="100%" Shadow="CardShadow.None" Padding="@Padding.All5" data-testid="season-line">
+                        <FluentText As="TextTag.H2" Size="TextSize.Size500" Weight="TextWeight.Semibold" Block="true">
+                            @_header.Season · @_header.Phase.Text() · @_header.Date.ToString("MMM d, yyyy", CultureInfo.CurrentCulture)
+                        </FluentText>
+                        <FluentText Color="Color.Custom" CustomColor="var(--colorNeutralForeground2)" Block="true" Margin="@Margin.Top1">No games played yet</FluentText>
+                    </FluentCard>
+
+                    @* Your cap space, with what's committed under it (#4) *@
+                    <div data-testid="cap-space">
+                        <Stat Label="Space" Value="@Money.Format(team.CapSpace)" Detail="@($"{Money.Format(team.CapCommitted)} committed of {Money.Format(team.Cap)}")" />
+                    </div>
+                </FluentStack>
+
+                @* Your five best players by OVR, leaving out the specialists (#3). The names become PlayerLinks with S-007. *@
+                <FluentCard Width="100%" Shadow="CardShadow.None" Padding="@Padding.All5">
+                    <FluentText As="TextTag.H2" Size="TextSize.Size400" Weight="TextWeight.Semibold" Block="true" Margin="@Margin.Bottom3">Your best players</FluentText>
+                    <ol class="gfo-home-list" data-testid="top-players">
+                        @foreach (var player in _best)
+                        {
+                            <li @key="player.PlayerID.Value" class="gfo-home-row">
+                                <PositionPill Value="player.Position" />
+                                <span class="gfo-home-name">@player.FirstName @player.LastName</span>
+                                <RatingChip Value="player.Overall" />
+                            </li>
+                        }
+                    </ol>
+                </FluentCard>
+            </div>
+        </FluentStack>
+    }
 }
 
 @code {
+    private LeagueHeaderDto? _header;
+    private IReadOnlyList<PlayerRowDto>? _best;
+
     protected override async Task OnInitializedAsync()
     {
         if (Saves.Current is null)
@@ -24,9 +74,20 @@
             return;
         }
 
-        if (await Actions.LandingAsync() == Routes.TeamPicker)
+        // The page reads for itself, on the thread pool (WP8 §7), rather than waiting on GameStateStore, which lags the
+        // pick. The header also settles the landing, as SaveActions.LandingAsync does: no team yet is the picker.
+        var header = await Task.Run(() => Leagues.GetHeaderAsync());
+        if (header.UserTeam is not { } team)
         {
             Navigation.NavigateTo(Routes.TeamPicker, replace: true);
+            return;
         }
+
+        var roster = await Task.Run(() => Players.GetRosterAsync(team.Identity.TeamID));
+
+        // Highest OVR first, leaving out K, P and LS (the owner, 2026-12-14); a tie keeps the roster's order (position,
+        // then name). Sorted by the estimate, since PerceivedRating doesn't compare in memory.
+        (_header, _best) = (header, [.. roster.Where(p => p.Position.Side() != SideOfBall.SpecialTeams)
+            .OrderByDescending(p => p.Overall.Estimate).Take(5)]);
     }
 }

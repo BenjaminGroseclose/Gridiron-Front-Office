@@ -340,7 +340,7 @@ Is it fun for someone who isn't you? Have 3–5 external playtesters play two se
 - **The first slice** is cards S-012 to S-017: seats, the server, joining by invite link, the commissioner's page, reconnecting, running at home. It ends with several browsers in one league, each seeing it as its own team.
 - **The rest arrives with its features:** advancing together with M3, the draft on one clock with M6, trades between GMs with M7.
 - **Its place in the order** ([D-106](DECISIONS.md#d-106-the-seats-are-built-right-after-m1-and-the-league-server-after-m3)): S-012 (seats) right after M1's exit, before M2. S-013 to S-017 (the league server) after M3, and before M6's spec is written. Gate 1 doesn't move: the game has to be fun alone first.
-- **Proposed:** from M2 on, each feature spec says what it does with several GMs (D-106 #3).
+- **From M2 on, each feature spec says what it does with several GMs** (D-106 #3, the template's §7.1).
 
 ---
 
@@ -363,6 +363,7 @@ Is it fun for someone who isn't you? Have 3–5 external playtesters play two se
 | **Calibration** | Nightly SimLab reports. Retune whenever new engine features land. |
 | **AI** | Every new feature ships with its AI counterpart. The autoplay health gate runs nightly from M5. |
 | **Docs** | A feature spec before each milestone. DECISIONS updated as questions close. |
+| **Online** | From M2, each feature spec says what it does with several GMs ([D-106](DECISIONS.md#d-106-the-seats-are-built-right-after-m1-and-the-league-server-after-m3)). The league server itself is built after M3. |
 | **Performance** | Budgets checked as screens and systems land, not just in M11. |
 
 ## Deferred engineering tasks (schedule when ready)

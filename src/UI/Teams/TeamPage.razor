@@ -38,23 +38,27 @@
 			   this heading: it would only link to the page you're on (#3, D-102 #4). *@
 			<TeamHero Team="@_team.Identity" Kicker="@($"{_team.ConferenceName} · {_team.DivisionName}")"
 			          Subtitle="@Stadiums.Line(_team.StadiumName, _team.StadiumCapacity, _team.StadiumRoof)">
-				@* As the team picker shows it (#4) *@
-				<FluentStack VerticalAlignment="VerticalAlignment.Center" HorizontalGap="12px" Width="auto" data-testid="roster-strength">
-					<span>OVR <RatingChip Value="_team.RosterStrength.Overall" /></span>
-					<span>OFF <RatingChip Value="_team.RosterStrength.Offense" /></span>
-					<span>DEF <RatingChip Value="_team.RosterStrength.Defense" /></span>
-				</FluentStack>
+				@* As the team picker shows it (#4), on a tray of the page's own Ground (the owner, 2026-12-12): the chips sit
+				   on the surface their tints were made for, whatever the band's color *@
+				<div class="gfo-team-strength" data-testid="roster-strength">
+					<FluentStack VerticalAlignment="VerticalAlignment.Center" HorizontalGap="12px" Width="auto">
+						<span>OVR <RatingChip Value="_team.RosterStrength.Overall" /></span>
+						<span>OFF <RatingChip Value="_team.RosterStrength.Offense" /></span>
+						<span>DEF <RatingChip Value="_team.RosterStrength.Defense" /></span>
+					</FluentStack>
+				</div>
 			</TeamHero>
 
-			@* The cap as the summary has it (#5, F-12 §8) *@
-			<div class="gfo-team-tiles" data-testid="cap-tiles">
-				<Stat Label="Cap" Value="@Money.Format(_team.Cap)" />
-				<Stat Label="Committed" Value="@Money.Format(_team.CapCommitted)" />
-				<Stat Label="Space" Value="@Money.Format(_team.CapSpace)" />
-				<Stat Label="Utilization" Value="@Utilization(_team.CapCommitted, _team.Cap)" />
-			</div>
+			@* The cap beside its biggest contracts (the owner, 2026-12-12): the four tiles two by two, then the top five *@
+			<div class="gfo-team-top">
+				@* The cap as the summary has it (#5, F-12 §8) *@
+				<div class="gfo-team-tiles" data-testid="cap-tiles">
+					<Stat Label="Cap" Value="@Money.Format(_team.Cap)" />
+					<Stat Label="Committed" Value="@Money.Format(_team.CapCommitted)" />
+					<Stat Label="Space" Value="@Money.Format(_team.CapSpace)" />
+					<Stat Label="Utilization" Value="@Utilization(_team.CapCommitted, _team.Cap)" />
+				</div>
 
-			<div class="gfo-team-columns">
 				@* The five largest cap hits, largest first (#6): the roster's rows already carry them *@
 				<FluentCard Width="100%" Shadow="CardShadow.None" Padding="@Padding.All5">
 					<FluentText As="TextTag.H2" Size="TextSize.Size400" Weight="TextWeight.Semibold" Block="true" Margin="@Margin.Bottom3">Top cap hits</FluentText>
@@ -69,10 +73,13 @@
 						}
 					</ol>
 				</FluentCard>
+			</div>
 
-				@* The 53 active players, in the roster's order (position, then OVR). S-008 puts them in RosterGrid (#7). *@
+			@* The 53 active players, in the roster's order (position, then OVR), under their heading across the page.
+			   S-008 puts them in RosterGrid (#7). *@
+			<FluentStack Orientation="Orientation.Vertical" HorizontalAlignment="HorizontalAlignment.Stretch" VerticalGap="12px">
+				<FluentText As="TextTag.H2" Size="TextSize.Size400" Weight="TextWeight.Semibold">Roster · @_roster.Count</FluentText>
 				<FluentCard Width="100%" Shadow="CardShadow.None" Padding="@Padding.All5">
-					<FluentText As="TextTag.H2" Size="TextSize.Size400" Weight="TextWeight.Semibold" Block="true" Margin="@Margin.Bottom3">Roster · @_roster.Count</FluentText>
 					<ol class="gfo-team-list" data-testid="roster">
 						@foreach (var player in _roster)
 						{
@@ -86,7 +93,7 @@
 						}
 					</ol>
 				</FluentCard>
-			</div>
+			</FluentStack>
 		</FluentStack>
 	}
 }

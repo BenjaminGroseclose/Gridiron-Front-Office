@@ -149,10 +149,9 @@ Measured by [S-017](../stories/S-017_RUN_AT_HOME.md) and recorded in `LEAGUE_SER
 - **Measured:** §12, on the machine the league runs on.
 
 ## 14. Open questions
-- **A "With several GMs" section in each later spec** is proposed, not yet accepted ([D-106](../DECISIONS.md#d-106-the-seats-are-built-right-after-m1-and-the-league-server-after-m3) #3).
 - **Rule 3, one pick per seat:** today nothing stops a second pick, because a league with a team never returns to the picker. If a test relies on picking twice, the rule is struck at S-012's Ready.
 
 ## 15. Decisions made while specifying
 - [D-105](../DECISIONS.md#d-105-online-leagues-come-into-scope-a-league-server-you-host-for-a-league-of-friends): online leagues, a hosted league server, at home first.
-- [D-106](../DECISIONS.md#d-106-the-seats-are-built-right-after-m1-and-the-league-server-after-m3): the seats right after M1, the league server after M3.
+- [D-106](../DECISIONS.md#d-106-the-seats-are-built-right-after-m1-and-the-league-server-after-m3): the seats right after M1, the league server after M3, and a "With several GMs" section in every feature spec from M2 on.
 - Proposed with the cards, yours to approve at each card's Ready: seats replace `UserTeamID` in every league, not only online ones (S-012); a GM picks their own team from the picker (S-014); the browser is the only client (this spec, §2).

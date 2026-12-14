@@ -40,6 +40,9 @@ The authoritative rules. Prefer tables and pseudo-code. Every rule here should m
 ## 7. AI counterpart
 How the 31 AI teams use this feature. Inputs (snapshot), decision logic, outputs (intents). Personality differences. **Exploit risks and guards.**
 
+### 7.1 With several GMs
+Required from M2 on ([D-106](../DECISIONS.md#d-106-the-seats-are-built-right-after-m1-and-the-league-server-after-m3) #3), and short. In an online league ([F-31](F-31_ONLINE_LEAGUES.md)): **who may do it** (any GM for their own team, only the commissioner), **what an absent GM's team does** (the AI makes the move, or nothing happens), and **what waits for everyone** (a ready-up, a deadline). If several GMs change nothing, say so in one line.
+
 ## 8. UI
 - Screens and routes
 - Wireframe (ASCII or image link)

@@ -1,5 +1,42 @@
-.gfo-league-title {
-  margin: 4px 0 20px;
-  font-size: 52px;
-  line-height: 1;
+/* Where the season stands and the cap on the left, your best players on the right, each half the width. One column
+   under 1,100 px. */
+.gfo-home-top {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 24px;
+	align-items: start;
+}
+
+@media (width < 1100px) {
+	.gfo-home-top {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+.gfo-home-list {
+	display: grid;
+	gap: 8px;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+/* A row: the position pill, the name and the OVR chip, each in its own column so the lines line up. The pill column
+   fits EDGE, the widest. */
+.gfo-home-row {
+	display: grid;
+	grid-template-columns: 52px minmax(0, 1fr) auto;
+	align-items: center;
+	gap: 12px;
+}
+
+/* The pill keeps its own width rather than stretching to its column */
+.gfo-home-row ::deep .gfo-position-pill {
+	justify-self: start;
+}
+
+.gfo-home-name {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
 }

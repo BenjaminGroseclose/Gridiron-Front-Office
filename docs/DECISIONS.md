@@ -89,7 +89,7 @@
 | D-079 | WP3 player data: traits in generation.json, measurable priors deferred, F-12 before contracts | **Accepted** |
 | D-080 | F-12's M1 slice: no practice squad in 1.0; pay by league-wide quality, with wiggle | **Accepted** |
 | D-081 | WP4 generation: trades fit the cap, ranked draft classes, player rules in Application | **Accepted** |
-| D-082 | Team strength from a ladder, carried by the young core | **Accepted** (#1 amended by D-098) |
+| D-082 | Team strength from a ladder, carried by the young core | **Accepted** (#1 amended by D-098, then D-107) |
 | D-083 | Optional fields with defaults are for importable data formats only | **Accepted** |
 | D-084 | OVR is one yardstick per position; archetypes are balanced in the data | **Accepted** |
 | D-085 | The golden league is a hand-rolled JSON snapshot; Verify is dropped | **Accepted** |
@@ -105,7 +105,7 @@
 | D-095 | Accent states move away from their text; the picker can start over; a team is selected, then taken; the desktop end-to-end is a UI flow plus a check | **Accepted** (#2 amended by D-097, then dropped by D-101; #3 amended by D-099) |
 | D-096 | F-01's M1 slice accepted | **Accepted** |
 | D-097 | The seed field opens with a random seed; Start over brings back only the name; only the button generates | **Accepted** (#3 dropped by D-101) |
-| D-098 | The strength ladder widens to ±1.5, and the Starter spread narrows to 7; position weights wait for games | **Accepted** |
+| D-098 | The strength ladder widens to ±1.5, and the Starter spread narrows to 7; position weights wait for games | **Accepted** (#1, #2 amended by D-107) |
 | D-099 | New League ends on a summary of the league and the team, where Start picks it; the league's settings join it later | **Accepted** |
 | D-100 | Screens are built from Fluent's layout and text components; scoped CSS covers only what they can't | **Accepted** |
 | D-101 | Start over is dropped: another league is Close league, then New league | **Accepted** |
@@ -113,7 +113,8 @@
 | D-103 | Work is planned as story cards; their tests come first | **Accepted** (status on the card too, by D-104) |
 | D-104 | A card's status is on the card and on the board: one word and a date | **Accepted** |
 | D-105 | Online leagues come into scope: a league server you host, for a league of friends | **Accepted** (when it's built: D-106) |
-| D-106 | The seats are built right after M1, and the league server after M3 | **Accepted** (#1, #2) / Proposed (#3: a "With several GMs" section in each spec) |
+| D-106 | The seats are built right after M1, and the league server after M3 | **Accepted** |
+| D-107 | Team strength widens and leans good: the ladder runs from −2.0 to +3.0, and the Starter spread narrows to 6 | **Accepted** (built by S-018) |
 
 ---
 
@@ -778,7 +779,7 @@
 - **Status:** **Accepted** (owner, 2026-10-22, walking through the [WP4 guide](milestones/M1_WP4_GUIDE.md): *"In a normal league there are contenders, mid level, fringe, and tanking teams. I know as time goes on this will naturally form. Is there a way to have it exist from day one?"*; then chose "Ladder + young core" and one cap band for every team ("Not now"), adding *"I won't want to over complicate is so if this is making it difficult to manage we can skip"*. It costs three numbers, a shuffle and one line of generation, so it stays.) Amends [F-03](features/F-03_PLAYERS.md) §4.4 and §4.10.
 - **Why:** players drawn independently average out. Across 20 reference leagues, the best and worst teams' starters were only about 6 OVR apart before the cap trades ([D-081](#d-081-wp4-generation-trades-fit-the-cap-ranked-draft-classes-player-rules-in-application)) and 5 after: no contenders, no tanking teams.
 - **Decision:**
-  1. **A strength ladder per league:** 32 values evenly spaced from −`range` to +`range` (`generation.json`'s `teamStrength.range`, 0.7), shuffled across the teams by the seed. Every league has the same shape: real contenders, a middle and real bottom teams. **Amended by [D-098](#d-098-the-strength-ladder-widens-to-15-and-the-starter-spread-narrows-to-7-position-weights-wait-for-games):** 1.5, with the Starter tier's `spread` 8.5 → 7.
+  1. **A strength ladder per league:** 32 values evenly spaced from −`range` to +`range` (`generation.json`'s `teamStrength.range`, 0.7), shuffled across the teams by the seed. Every league has the same shape: real contenders, a middle and real bottom teams. **Amended by [D-098](#d-098-the-strength-ladder-widens-to-15-and-the-starter-spread-narrows-to-7-position-weights-wait-for-games):** 1.5, with the Starter tier's `spread` 8.5 → 7. **Amended again by [D-107](#d-107-team-strength-widens-and-leans-good-the-ladder-runs-from-20-to-30-and-the-starter-spread-narrows-to-6):** 2.5 around a center of 0.5 (−2.0 to +3.0), with the spread at 6.
   2. **Carried by the young core:** a team's strength shifts its players' shared quality draw (F-03 §4.4) by `strength × weight`, with `youngWeight` (1.6) for players still within rookie-deal experience (`experience < rookieScale.years`) and `veteranWeight` (0.7) for the rest. A strong team mostly drafted well, which is how real contenders afford their edge: those players are on rookie deals. Free agents have no team and no shift. **Pay is untouched** (D-080 #4).
   3. **The cap is unchanged:** one 85–97% band for every team and the same trades. Cap space that follows strength (contenders at the cap, rebuilding teams with room) is parked in [IDEAS.md](IDEAS.md) for free agency (M4).
   4. **The strength isn't saved or shown.** Screens show roster strength computed from the players (WP8's team picker).
@@ -937,7 +938,7 @@
 - **Consequences:** + The field always holds the league you'll get, and trying another league is Start over, then Generate. `SeedText.Read` is a plain parse, and `/new` takes only a `name` query parameter. − Clearing the seed field is an error, not a shortcut to random. Keeping a league's seed through Start over means typing it back from the picker's line. Enter no longer submits, which some keyboard users expect.
 
 ## D-098: The strength ladder widens to ±1.5, and the Starter spread narrows to 7; position weights wait for games
-- **Status:** **Accepted** (owner, 2026-11-07, looking at WP8's team picker: *"almost every team OVR is between 75 - 80, I think there should be a bit more variance"*; then *"Yes, make it 1.0"* on the measured options, and after seeing a league at 1.0, *"Can we increase the best - worst range to be close to 10"*). The Starter `spread` comes with the range, the way WP4 narrowed it when the ladder arrived: a wider ladder alone takes Starter QBs' OVR SD past its ±2 tolerance (9.3 for a target of 7 at range 1.0). Amends [D-082](#d-082-team-strength-from-a-ladder-carried-by-the-young-core) #1, [F-03](features/F-03_PLAYERS.md) §6 and the [WP4 guide](milestones/M1_WP4_GUIDE.md).
+- **Status:** **Accepted** (owner, 2026-11-07, looking at WP8's team picker: *"almost every team OVR is between 75 - 80, I think there should be a bit more variance"*; then *"Yes, make it 1.0"* on the measured options, and after seeing a league at 1.0, *"Can we increase the best - worst range to be close to 10"*). The Starter `spread` comes with the range, the way WP4 narrowed it when the ladder arrived: a wider ladder alone takes Starter QBs' OVR SD past its ±2 tolerance (9.3 for a target of 7 at range 1.0). Amends [D-082](#d-082-team-strength-from-a-ladder-carried-by-the-young-core) #1, [F-03](features/F-03_PLAYERS.md) §6 and the [WP4 guide](milestones/M1_WP4_GUIDE.md). **#1 and #2 amended by [D-107](#d-107-team-strength-widens-and-leans-good-the-ladder-runs-from-20-to-30-and-the-starter-spread-narrows-to-6)** (2026-12-14): range 2.5, center 0.5, Starter spread 6.
 - **Why:** the picker shows each team's roster strength (D-092 #3), and over 20 seeds the best and worst teams were 6.8 OVR apart, with 0.4 teams a league at 80 or more and every other team in the 70–79 tier. The owner also asked whether to weight positions. Weighted by each position's top market pay (`maxApy`), one league's spread fell from 7.1 to 5.6: the ladder moves a team's whole roster, so a weighting changes which team looks best, not how far apart the teams are.
 - **Decision:**
   1. **`teamStrength.range` 0.7 → 1.5** (`generation.json`): 32 strengths from −1.45 to +1.45.
@@ -1027,12 +1028,37 @@
 - **Consequences:** + Friends draft in the same room on the same clock, which a file-exchange league can't do. + An absent GM never stalls a league: the AI plays the team. − Scope, the plan's first risk ([C-1](OPEN_QUESTIONS.md#c-1-scope-is-the-real-enemy)): every feature from here has to say what it does with several GMs (D-106 #3). − A league trusts its host, who can open the file and read true ratings. − A league is always online: it stops when the host's power or internet does. − `SaveInfo.UserTeamID` gives way to seats ([S-012](stories/S-012_SEATS.md)), which touches every read model, the team pick and the load screen.
 
 ## D-106: The seats are built right after M1, and the league server after M3
-- **Status:** **Accepted** for #1 and #2 (owner, 2026-12-12, answering [Q-32](OPEN_QUESTIONS.md#q-32-when-are-online-leagues-built) between its recommendation and all six cards now: *"Seats first, rest after M3"*). **Proposed** for #3, which the answer didn't name. Amends the [roadmap](ROADMAP.md) and the [online plan](milestones/ONLINE_LEAGUES.md).
+- **Status:** **Accepted** (owner, 2026-12-12, answering [Q-32](OPEN_QUESTIONS.md#q-32-when-are-online-leagues-built) between its recommendation and all six cards now: *"Seats first, rest after M3"*; and, asked separately about #3, which that answer didn't name: *"Yes, add it"*). Amends the [roadmap](ROADMAP.md), the [online plan](milestones/ONLINE_LEAGUES.md) and the [feature spec template](features/_TEMPLATE.md).
 - **Why:** today the game is a league to browse, so an online league would be eight friends looking at rosters until there's a week to advance (M3). Only one card gets dearer by waiting: [S-012](stories/S-012_SEATS.md), because every feature built before it reads the single `SaveInfo.UserTeamID`, which two query classes and one command read today.
 - **Decision:**
   1. **S-012 (seats) is built right after M1's exit, before M2.**
   2. **S-013 to S-017 (the server, joining, the commissioner's page, reconnecting, running at home) are built after M3.** The draft's spec (M6) is the latest they can wait: it has to know the server it runs on.
-  3. **Proposed: from M2 on, each feature spec has one short section, "With several GMs":** who may do it, what an absent GM's team does, and what waits for everyone.
+  3. **From M2 on, each feature spec has one short section, "With several GMs"** (§7.1 in the template, beside the AI counterpart): who may do it, what an absent GM's team does, and what waits for everyone. A feature that several GMs don't change says so in a line.
   4. **Gate 1 doesn't move.** The game has to be fun alone first.
 - **Options not taken:** all six cards now (the server would be a demo until M3, and first playable moves back by six cards); everything after 1.0 (every feature from M2 to M11 is built for one GM and changed later).
-- **Consequences:** + The seat change lands while little reads the user's team. + First playable isn't held up by the server. − M2's and M3's features are built on seats with no server to prove them on: the first test with two GMs comes after M3. − Until #3 is confirmed, a spec can still be written for one GM.
+- **Consequences:** + The seat change lands while little reads the user's team. + First playable isn't held up by the server. − M2's and M3's features are built on seats with no server to prove them on: the first test with two GMs comes after M3. − Every spec from M2 on carries one more section, and M2's and M3's are written before any server exists to check them against.
+
+## D-107: Team strength widens and leans good: the ladder runs from −2.0 to +3.0, and the Starter spread narrows to 6
+- **Status:** **Accepted** (owner, 2026-12-14, looking at the Minneapolis Millers' league, *"every teams rating is between 70-80 and many of them are really close to 76"*; then, on the measured options: *"I think I want to make the gap wider. Lets go with a gap of 14.2 (Range 2.5 Spread 6), by doing this I would like to keep it moving up meaning I think there should be more "good" players than bad players. This does simulate the NFL."*; and, shown that range 2.5 alone adds weak players as fast as strong ones, chose *"Shift ladder up 0.5"*). Amends [D-082](#d-082-team-strength-from-a-ladder-carried-by-the-young-core) #1 and [D-098](#d-098-the-strength-ladder-widens-to-15-and-the-starter-spread-narrows-to-7-position-weights-wait-for-games) #1–#2. Built by [S-018](stories/S-018_WIDER_LEAGUE.md), which also amends [F-03](features/F-03_PLAYERS.md) §4.4 and §9 and `generation.json`: until then the shipped league is D-098's.
+- **Why:** a team's rating is the mean of its 25 starters (D-092 #3), and a mean of 25 shrinks team-to-team differences about fivefold. In the owner's league single positions range 30 OVR across teams (QB starters 65–95), the bottom four teams field 6–14 starters under 70 and the top four 0–2, yet 30 of 32 teams show a 70s rating (71.3–81.3, SD 2.4). That is D-098's tuning exactly (10.0 apart on average): the owner now wants more.
+- **Decision:**
+  1. **`teamStrength.range` 1.5 → 2.5** (`generation.json`).
+  2. **The Starter tier's `spread` 7 → 6**, as D-098 paid for its wider ladder.
+  3. **The ladder shifts up by a new `teamStrength.center`, 0.5:** 32 strengths evenly spaced from `center − range` to `center + range` (−2.0 to +3.0), shuffled by the seed. A league's mean strength is 0.5, so it holds more good players than bad. The field is required (D-083: a built-in file's new field lands with its record).
+  4. **The generator's targets follow the new shape:** each tier's target mean and SD and the 90+ band in `generation.json` are re-set to what seeds 1–20 measure once it's built. The tests' tolerances (±3 on a tier's mean, ±2 on its SD) don't move. The ladder test's mean of 0 becomes `center`.
+  5. **Roster strength stays the equal-weight mean of the 25 starters** (D-098 #3), and the final numbers still come from wins (D-082 #4, M2/M3).
+- **Measured (2026-12-14, a probe over seeds 1–20 on the shipped data with only these numbers swapped; no repository change):**
+
+  | | Today (D-098) | Range 2.5, spread 6 | **Chosen: + center 0.5** |
+  |---|---|---|---|
+  | Best–worst roster strength | 10.0 (7.2–13.6 by seed) | 14.2 (11.5–17.9) | **14.6 (11.9–19.4)** |
+  | Teams a league shown 80+ / under 70 | 2.7 / 0.0 | 7.8 / 0.6 | **13.0 / 0.0** |
+  | Team values seen (640 teams) | 70–84 | 68–87 | **70–90** |
+  | Rostered players a league: 90+ / 80s | 20.0 / 212 | 36.5 / 240 | **67.5 / 308** |
+  | Rostered players a league: 50s / under 50 | 231 / 15.8 | 259 / 50.0 | **194 / 23.9** |
+  | Mean rostered OVR / Starter-tier mean | 69.1 / 75.1 | 69.1 / 75.1 | **71.4 / 77.2** |
+  | 90+ players on the ladder's top quarter | 71% | 79% | **73%** |
+  | Tier targets outside the test's tolerance | none | 14 (Starter QB SD 9.8; most Backup SDs 8.3–10) | **21** (Starter means 77–79 for a target of 74; Backup SDs 8.3–10 for 6), re-set by #4 |
+
+- **Options not taken** (same probe): the symmetric range 2.5 alone (the weak end grows as fast as the strong: 50 players under 50 a league); shifting the ladder up 1.0 (18 teams at 80+, 111 players at 90+, Starters averaging 79); halving the ladder's weak side (only 11.2 apart); lifting the Backups' skills (−3.5 → −1.5: still 37 under 50, no more stars). A different team formula doesn't widen the field (on the owner's league: without K, P and LS 9.7 apart; position-weighted 8.4; the best 11 starters 9.2; the weakest five counted twice 9.6). Stretching the shown number around the league mean (×2: 67–87) and showing stars and holes beside it ("7 starters 85+ · 0 under 70") change only the display, and stay possible later.
+- **Consequences:** + A league opens with real contenders (13 teams at 80+), no team under 70, and the gap the owner asked for. + More good players than bad, as in the NFL. − "90" means less: 67.5 players a league reach it (20 today), and a contender can carry many of them. − Each tier's OVR widens (Backup SDs about 9, Starter SDs about 8), and the tier targets are re-set to match, which changes what the tier test protects. − Every league changes: seed 42's golden league is re-approved, and every number D-098 recorded is replaced. − Pay is untouched (D-082 #2): contracts follow each position's ranks, so the cap band should still fit; S-018 measures it. − Still a guess until games: M2/M3 tune it against wins.

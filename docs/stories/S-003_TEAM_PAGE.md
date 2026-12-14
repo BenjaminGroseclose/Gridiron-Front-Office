@@ -1,6 +1,6 @@
 # S-003 · Every team has a page
 
-> **Status:** Checking · 2026-12-10
+> **Status:** Done · 2026-12-14
 >
 > **Kind:** Story · **Feature:** F-02, F-12 · **Milestone:** M1 · **Size:** M · **Needs:** S-001
 
@@ -43,14 +43,14 @@
 - [x] `TeamHero` and the page, until the tests pass (the owner started them; Claude finished them on the owner's request, 2026-12-10: "Lets implement the rest of S-003")
 - [x] Claude: each test proven to fail on a planted bug; `/_gallery/team-hero`; the page checked in a visible pane in Dark and Light, on your team and several rivals
 - [x] Docs: F-02 §8 and F-12 §8 as built; UI_DESIGN_SYSTEM §5.4 (`TeamHero`, `TeamLink`); VISUAL_DESIGN §6 (no ghost)
-- [ ] You: `./build.ps1` green, then one commit: `(feat) *teams* : give every team a page in its own colors (S-003)`. NuGet's audit failed restore on `Microsoft.Extensions.Validation` 10.0.13 (NU1903, GHSA-rqwp-67g9-2w53, pulled in by `Microsoft.AspNetCore.Components.Web` 10.0.13); `Directory.Packages.props` now pins `Microsoft.AspNetCore.Components.Web` 10.0.16, the patched release (2026-12-11): commit it apart, as `(fix) *build* : …`. The move of Close league to the nav's foot (2026-12-11) is in the same working tree: commit it apart, as `(feat) *shell* : …`
+- [x] You: `./build.ps1` green, then one commit (the code and the two fixes below went into bd251a6 with the online docs; the 2026-12-12 layout and this card follow in their own commit): `(feat) *teams* : give every team a page in its own colors (S-003)`. NuGet's audit failed restore on `Microsoft.Extensions.Validation` 10.0.13 (NU1903, GHSA-rqwp-67g9-2w53, pulled in by `Microsoft.AspNetCore.Components.Web` 10.0.13); `Directory.Packages.props` now pins `Microsoft.AspNetCore.Components.Web` 10.0.16, the patched release (2026-12-11): commit it apart, as `(fix) *build* : …`. The move of Close league to the nav's foot (2026-12-11) is in the same working tree: commit it apart, as `(feat) *shell* : …`
 
 ## Built
 
 **Page (2026-12-10):**
-- `TeamHero`: the route team's crest (64 px), a kicker "Heritage Conference · East" (conference and division, not in the criteria), "City Nickname" in Display L as the `h1`, and the stadium line (`Stadiums.Line`, the same in every culture). The roster strength sits at the band's right end as three chips, the picker's markup.
-- Four `Stat` tiles in a CSS grid, two by two under 900 px. Utilization is committed ÷ cap in integers, rounded half up: "91.4%" in every culture.
-- Two flat cards in a CSS grid (1 : 2, one column under 1,100 px): **Top cap hits** and **Roster · 53**, each an `ol` of rows on a CSS grid (pill, number, name, OVR chip, cap hit) so the columns line up.
+- `TeamHero`: the route team's crest (64 px), a kicker "Heritage Conference · East" (conference and division, not in the criteria), "City Nickname" in Display L as the `h1`, and the stadium line (`Stadiums.Line`, the same in every culture). The roster strength sits at the band's right end as three chips, the picker's markup, on a tray of the page's Ground with the normal text color (the owner, 2026-12-12; checked in Dark and Light on Jacksonville and Tampa).
+- Four `Stat` tiles two by two beside the **Top cap hits** card, half the width each, the tiles' rows sharing its height (the owner, 2026-12-12; one column under 1,100 px, the tiles then a row of four). Utilization is committed ÷ cap in integers, rounded half up: "91.4%" in every culture.
+- Then the heading **Roster · 53** above a full-width flat card. Both lists are an `ol` of rows on a CSS grid (pill, number, name, OVR chip, cap hit) so the columns line up.
 - The load follows the guide's §3.1 sketch: summary, then roster, both on the thread pool, dropped when `ID` moved on.
 - The unknown id: a visually hidden `h1` "No such team" (FocusOnNavigate), the `EmptyState`, and a primary `FluentAnchorButton` to `/league`. A `FluentLink` read as plain text in the empty state.
 

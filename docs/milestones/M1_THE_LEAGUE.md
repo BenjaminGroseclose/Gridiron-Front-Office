@@ -66,8 +66,8 @@ The rest of M1 is story cards, in the order of work. A card's status is one word
 | --- | --- | --- |
 | [S-001](../stories/S-001_HOME_AND_TOP_BAR.md) | Home at `/home`, and the top bar names your team (half-built; finishing it makes `main` build again) | ✅ Done · 2026-11-19 |
 | [S-002](../stories/S-002_LEAGUE_PAGE.md) | Browse the league by conference and division | ✅ Done · 2026-11-25 |
-| [S-003](../stories/S-003_TEAM_PAGE.md) | Every team has a page | Checking · 2026-12-10 |
-| [S-004](../stories/S-004_HOME.md) | Home shows your team | Draft · 2026-11-19 |
+| [S-003](../stories/S-003_TEAM_PAGE.md) | Every team has a page | ✅ Done · 2026-12-14 |
+| [S-004](../stories/S-004_HOME.md) | Home shows your team | ✅ Done · 2026-12-14 |
 | [S-005](../stories/S-005_PLAYER_PAGE.md) | A player's full profile | Draft · 2026-11-19 |
 | [S-006](../stories/S-006_CONTRACT_BLOCK.md) | A player's contract, season by season | Draft · 2026-11-19 |
 | [S-007](../stories/S-007_PLAYER_PEEK.md) | Every player name opens the peek | Draft · 2026-11-19 |
@@ -75,6 +75,7 @@ The rest of M1 is story cards, in the order of work. A card's status is one word
 | [S-009](../stories/S-009_ROSTER_PAGE.md) | Browse any roster by team and position | Draft · 2026-11-19 |
 | [S-010](../stories/S-010_GRID_BUDGET.md) | The grid stays fast at 2,000 rows (enabler) | Draft · 2026-11-19 |
 | [S-011](../stories/S-011_COMMAND_PALETTE.md) | Ctrl+K jumps to any player or team (three questions first) | Draft · 2026-11-19 |
+| [S-018](../stories/S-018_WIDER_LEAGUE.md) | A wider league that leans good (D-107) | Draft · 2026-12-14 |
 
 ## 4. The work packages in detail
 

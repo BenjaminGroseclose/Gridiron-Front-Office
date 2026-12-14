@@ -180,4 +180,4 @@ A live SQLite database in a OneDrive-synced folder is a corruption risk.
 - **Resolved (2026-10-19):** *"Option 3"*: screen readers aren't supported in 1.0, and everything else in accessibility stays → [D-071](DECISIONS.md#d-071-screen-readers-arent-supported-in-10).
 
 ### Q-32: When are online leagues built?
-- **Resolved (2026-12-12):** *"Seats first, rest after M3"*: S-012 is built right after M1's exit, and S-013 to S-017 after M3. The "With several GMs" section in each later spec is still proposed → [D-106](DECISIONS.md#d-106-the-seats-are-built-right-after-m1-and-the-league-server-after-m3).
+- **Resolved (2026-12-12):** *"Seats first, rest after M3"*: S-012 is built right after M1's exit, and S-013 to S-017 after M3. Then *"Yes, add it"*: from M2 on, each feature spec has a "With several GMs" section → [D-106](DECISIONS.md#d-106-the-seats-are-built-right-after-m1-and-the-league-server-after-m3).

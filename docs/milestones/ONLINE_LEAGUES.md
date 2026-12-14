@@ -38,7 +38,7 @@ In the order of work. A card moves to Ready when you approve its criteria.
 
 ## 4. What waits for its feature
 
-No card yet: each of these needs a feature that doesn't exist, so its surface can't be pinned. It becomes a "With several GMs" section in that feature's spec (proposed, D-106 #3) and cards on that milestone's board.
+No card yet: each of these needs a feature that doesn't exist, so its surface can't be pinned. It becomes a "With several GMs" section in that feature's spec (D-106 #3, the template's §7.1) and cards on that milestone's board.
 
 | Online behaviour | Waits for | Why |
 |---|---|---|

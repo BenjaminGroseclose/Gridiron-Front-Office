@@ -9,7 +9,16 @@
 		{
 			<p class="gfo-team-hero-kicker">@Kicker</p>
 		}
-		<h1 class="gfo-team-hero-title gfo-display" id="@HeadingID">@(Title ?? $"{Team.City} {Team.Nickname}")</h1>
+		<h1 class="gfo-team-hero-title gfo-display" id="@HeadingID">
+			@if (LinkTitle)
+			{
+				<TeamLink Team="Team" />
+			}
+			else
+			{
+				@(Title ?? $"{Team.City} {Team.Nickname}")
+			}
+		</h1>
 		@if (Subtitle is not null)
 		{
 			<p class="gfo-team-hero-subtitle">@Subtitle</p>
@@ -30,6 +39,12 @@
 
 	/// <summary>The page's heading; "City Nickname" when not given.</summary>
 	[Parameter] public string? Title { get; set; }
+
+	/// <summary>
+	/// The title as a <c>TeamLink</c> to the team's page (S-004: Home's band). Off on the team's own page, whose heading
+	/// isn't a link (S-003 #3).
+	/// </summary>
+	[Parameter] public bool LinkTitle { get; set; }
 
 	/// <summary>A small line above the title.</summary>
 	[Parameter] public string? Kicker { get; set; }

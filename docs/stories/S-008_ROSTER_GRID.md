@@ -31,7 +31,7 @@ The Team page's roster becomes `RosterGrid`, the first real use of `DataGrid<T>`
    - Enter or a double-click on a row opens the peek.
    - A name's click opens the peek once, and doesn't select the row.
    - A `TeamLink` in the Team column doesn't select the row.
-5. The Team page shows its 53 players in `RosterGrid`, replacing S-003's plain list.
+5. The Team page shows its 53 players in `RosterGrid`, replacing S-003's plain list, under its "Roster · 53" heading and across the page's width.
 6. The gallery's DataGrid page runs on `RosterGrid`, with 2,000 sample rows and the Team column. That's the budget's reference for S-010. Checked in the pane.
 
 ## Surface
