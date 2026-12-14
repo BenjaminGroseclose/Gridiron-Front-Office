@@ -32,6 +32,9 @@ public sealed class Routes
 	/// </summary>
 	public const string Finalize = "/finalize";
 
+	/// <summary>A player's page.</summary>
+	public static string Player(PlayerID player) => string.Create(CultureInfo.InvariantCulture, $"/player/{player.Value}");
+
 	/// <summary>A team's page.</summary>
 	public static string Team(TeamID team) => string.Create(CultureInfo.InvariantCulture, $"/team/{team.Value}");
 

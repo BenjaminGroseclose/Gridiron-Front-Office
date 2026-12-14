@@ -260,6 +260,16 @@ public readonly record struct PerceivedRating(double Estimate, double Sigma);  /
   - **`PotentialChip`** takes a `PotentialRange` and shows its grade's letter (`PotentialGrades.Text`: `A−` with a real minus). It's colored by letter on the rating scale (`RatingTiers.OfGrade`: A Elite, B Good, C Average, D Below, F Poor) and drawn as the same chip ([D-094](../DECISIONS.md#d-094-the-crest-gets-a-rim-and-a-halo-and-its-monogram-falls-back-below-31-potential-grades-take-the-rating-colors-the-bar-is-a-marker) #3).
   - **`PositionPill`** takes a `Position` and shows its name, which is the abbreviation (`EDGE`, `OG`, `LS`), Muted on Surface 3.
   - **The gallery:** `/_gallery/ratings` shows every tier edge, grade, position and money format.
+- **The Player page as built (S-005, `/player/{id}`):**
+  - **Load:** `PlayerPage` reads the player's detail (`PlayerQueries.GetPlayerAsync`) and, once, the league's team identities, then renders `PlayerProfile` with the player's team and the team that drafted him. It loads on every new id, because Blazor reuses the page between players, and it drops a load that the next id overtook. An unknown id shows an empty state with a link to the League page. With no league open, it goes to the main menu.
+  - **The band** is `TeamHero` in the player's team colors, with the crest. A free agent's band is neutral: `Team` is null, so it has no crest and no inline colors, and it's a panel like the cards (Surface 1, Border strong, the normal text color). The name is the page's `h1`. The pill, "#12" and a `TeamLink` (or "Free agent") sit under it, in `SubtitleContent`. The OVR and potential chips sit at the right end, on the Team page's Ground tray. There's no silhouette: the crest stands in for one until there are faces.
+  - **Ratings:** the eight groups of §4.2 in order (`AttributeGroups.Of` / `Members`, Core). Each is a column of `RatingBar`s named by `PlayerText.Text()`.
+  - **Measurables, bio and personality** are three cards side by side, one column under 1,100 px. Each is a list of label and value:
+    - Measurables: `PlayerText.Measurable` gives the unit. Height and broad jump are in feet and inches, rounded to the inch. Weight is in lb. Drills are in seconds to two decimals. Bench is in reps. Vertical, arm and hand are in inches to one decimal. Decimals follow the current culture.
+    - Bio: age with the birth date, hometown, college, experience ("Rookie", "1 season", "4 seasons"), and the draft ("2027 · Round 2, pick 41 · " and the drafting team's link) or "Undrafted".
+    - Personality: each trait's level for your own roster; "Unknown" for everyone else and before the pick ([D-092](../DECISIONS.md#d-092-before-the-pick-an-outsider-looks-personality-shows-for-your-own-roster-roster-strength-is-the-starters-mean-ovr) #2).
+  - **The contract block** is S-006's. The page is reached by URL until S-007's peek adds "Open full profile".
+  - **The gallery:** `/_gallery/player` shows the profile from sample DTOs: your player, a rival's, a free agent, a rookie and an undrafted player.
 - Keyboard: the grid has arrow-key navigation, and Enter opens the peek sheet.
 
 ## 9. Calendar and phase integration

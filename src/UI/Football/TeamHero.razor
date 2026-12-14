@@ -1,25 +1,33 @@
 @using GridironFrontOffice.Application.Leagues
 @* A team's hero band (VISUAL_DESIGN.md §6) in its own colors: the fill is the team's primary, the text whichever of
    white and near-black reads on it (AccentColors.OnAccent). The colors are the team's data, so they go in as hex
-   through two custom properties, as TeamMark's do. *@
-<header class="gfo-team-hero" style="--gfo-team-fill: @_fill; --gfo-team-on-fill: @_onFill">
-	<TeamMark Team="Team" Size="64" Decorative="true" />
+   through two custom properties, as TeamMark's do. Without a team (a free agent's band, S-005) it's neutral: no crest,
+   no inline colors, and the stylesheet's is-neutral panel. *@
+<header class="@(Team is null ? "gfo-team-hero is-neutral" : "gfo-team-hero")" style="@_style">
+	@if (Team is not null)
+	{
+		<TeamMark Team="Team" Size="64" Decorative="true" />
+	}
 	<div class="gfo-team-hero-text">
 		@if (Kicker is not null)
 		{
 			<p class="gfo-team-hero-kicker">@Kicker</p>
 		}
 		<h1 class="gfo-team-hero-title gfo-display" id="@HeadingID">
-			@if (LinkTitle)
+			@if (LinkTitle && Team is not null)
 			{
 				<TeamLink Team="Team" />
 			}
 			else
 			{
-				@(Title ?? $"{Team.City} {Team.Nickname}")
+				@(Title ?? (Team is null ? null : $"{Team.City} {Team.Nickname}"))
 			}
 		</h1>
-		@if (Subtitle is not null)
+		@if (SubtitleContent is not null)
+		{
+			<div class="gfo-team-hero-subtitle">@SubtitleContent</div>
+		}
+		else if (Subtitle is not null)
 		{
 			<p class="gfo-team-hero-subtitle">@Subtitle</p>
 		}
@@ -32,12 +40,12 @@
 </header>
 
 @code {
-	private string _fill = "";
-	private string _onFill = "";
+	private string? _style;
 
-	[Parameter, EditorRequired] public TeamIdentityDto Team { get; set; } = default!;
+	/// <summary>The team whose colors and crest the band carries; null for a neutral band (a free agent's).</summary>
+	[Parameter, EditorRequired] public TeamIdentityDto? Team { get; set; }
 
-	/// <summary>The page's heading; "City Nickname" when not given.</summary>
+	/// <summary>The page's heading; "City Nickname" when not given (a neutral band needs one).</summary>
 	[Parameter] public string? Title { get; set; }
 
 	/// <summary>
@@ -52,6 +60,9 @@
 	/// <summary>A line under the title.</summary>
 	[Parameter] public string? Subtitle { get; set; }
 
+	/// <summary>Markup in the subtitle's place (S-005: the player's pill, number and team), instead of <see cref="Subtitle"/>.</summary>
+	[Parameter] public RenderFragment? SubtitleContent { get; set; }
+
 	/// <summary>The heading's id, for a section's <c>aria-labelledby</c>.</summary>
 	[Parameter] public string? HeadingID { get; set; }
 
@@ -60,7 +71,13 @@
 
 	protected override void OnParametersSet()
 	{
-		_fill = AccentColors.Normalize(Team.PrimaryColor);
-		_onFill = AccentColors.OnAccent(_fill);
+		if (Team is null)
+		{
+			_style = null;
+			return;
+		}
+
+		var fill = AccentColors.Normalize(Team.PrimaryColor);
+		_style = $"--gfo-team-fill: {fill}; --gfo-team-on-fill: {AccentColors.OnAccent(fill)}";
 	}
 }

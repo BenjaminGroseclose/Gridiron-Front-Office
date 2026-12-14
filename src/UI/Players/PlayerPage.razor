@@ -1,0 +1,81 @@
+@page "/player/{ID:int}"
+@using GridironFrontOffice.Application.Leagues
+@using GridironFrontOffice.Application.Players
+@using GridironFrontOffice.Core.IDs
+
+@inject ISaveManager Saves
+@inject NavigationManager Navigation
+@inject LeagueQueries Leagues
+@inject PlayerQueries Players
+
+@* Any player's page (S-005, F-03 §8): one detail read, shown by PlayerProfile, with the team and the drafting team's
+   identities for the band and the draft line. *@
+@if (Saves.Current is { } league)
+{
+	@if (_missing)
+	{
+		<PageTitle>@league.LeagueName · No such player</PageTitle>
+
+		@* Every page has an h1 for FocusOnNavigate; the empty state's title is the visible line (#8) *@
+		<h1 class="gfo-visually-hidden">No such player</h1>
+		<EmptyState Title="@($"There's no player {ID} in this league")" Icon="IconName.PersonCircle" data-testid="player-missing">
+			<ChildContent>Every team's roster is on the League page.</ChildContent>
+			<Actions><FluentAnchorButton Href="@Routes.League" Appearance="ButtonAppearance.Primary">Go to the League page</FluentAnchorButton></Actions>
+		</EmptyState>
+	}
+	else if (_player is null)
+	{
+		<FluentSpinner />
+	}
+	else
+	{
+		<PageTitle>@league.LeagueName · @_player.Row.FirstName @_player.Row.LastName</PageTitle>
+
+		<PlayerProfile Player="_player" Team="@Identity(_player.Row.TeamID)" DraftTeam="@Identity(_player.Draft?.Team)" />
+	}
+}
+
+@code {
+	[Parameter] public int ID { get; set; }
+
+	private int _loaded = -1;
+	private PlayerDetailDto? _player;
+	private IReadOnlyDictionary<TeamID, TeamIdentityDto> _teams = new Dictionary<TeamID, TeamIdentityDto>();
+	private bool _missing;
+
+	// OnParametersSetAsync, not OnInitializedAsync: Blazor reuses the page between /player/3 and /player/7 (#9).
+	protected override async Task OnParametersSetAsync()
+	{
+		if (Saves.Current is null)
+		{
+			Navigation.NavigateTo(Routes.MainMenu, replace: true);   // #10
+			return;
+		}
+
+		if (ID == _loaded)
+		{
+			return;
+		}
+
+		(_loaded, _player, _missing) = (ID, null, false);
+		var id = new PlayerID(ID);
+
+		// On the thread pool (WP8 §7); a load the next player overtook is dropped. The identities are the league's 32
+		// teams, which don't change while the page is open: they're read once.
+		var player = await Task.Run(() => Players.GetPlayerAsync(id));
+		if (player is not null && _teams.Count == 0)
+		{
+			var identities = await Task.Run(() => Leagues.GetTeamIdentitiesAsync());
+			_teams = identities.ToDictionary(t => t.TeamID);
+		}
+
+		if (ID != id.Value)
+		{
+			return;
+		}
+
+		(_player, _missing) = (player, player is null);   // #8: an unknown id reads null
+	}
+
+	private TeamIdentityDto? Identity(TeamID? team) => team is { } id ? _teams.GetValueOrDefault(id) : null;
+}

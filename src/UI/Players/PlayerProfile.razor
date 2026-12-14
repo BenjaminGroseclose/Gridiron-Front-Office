@@ -1,0 +1,131 @@
+@using GridironFrontOffice.Application.Leagues
+@using GridironFrontOffice.Application.Players
+@using GridironFrontOffice.Core.Players
+
+@* A player's whole profile (S-005, F-03 §8): the band, the ratings by group, the measurables, the bio and the
+   personality, from one detail read. The page loads it; the gallery feeds it sample DTOs. The contract is S-006's. *@
+<FluentStack Orientation="Orientation.Vertical" HorizontalAlignment="HorizontalAlignment.Stretch" VerticalGap="24px">
+	@* The band in the team's colors, neutral for a free agent (#1): the name is the page's h1, the pill, the number and
+	   the team under it, and the two chips at its right end on a tray of the page's Ground, as the Team page's are *@
+	<TeamHero Team="Team" Title="@($"{Player.Row.FirstName} {Player.Row.LastName}")">
+		<SubtitleContent>
+			<span class="gfo-player-line">
+				<PositionPill Value="Player.Row.Position" />
+				@if (Player.Row.JerseyNumber is { } number)
+				{
+					<span class="gfo-player-number gfo-num">@($"#{number}")</span>
+				}
+				@if (Team is not null)
+				{
+					<TeamLink Team="Team" />
+				}
+				else
+				{
+					<span>Free agent</span>
+				}
+			</span>
+		</SubtitleContent>
+		<ChildContent>
+			<div class="gfo-player-chips" data-testid="player-chips">
+				<span>OVR <RatingChip Value="Player.Row.Overall" /></span>
+				<span>POT <PotentialChip Value="Player.Row.Potential" /></span>
+			</div>
+		</ChildContent>
+	</TeamHero>
+
+	@* The eight groups in F-03 §4.2's order, each attribute a bar with its name beside it (#2) *@
+	<FluentCard Width="100%" Shadow="CardShadow.None" Padding="@Padding.All5">
+		<FluentText As="TextTag.H2" Size="TextSize.Size400" Weight="TextWeight.Semibold" Block="true" Margin="@Margin.Bottom3">Ratings</FluentText>
+		<div class="gfo-player-groups" data-testid="ratings">
+			@foreach (var group in Groups)
+			{
+				<section class="gfo-player-group" data-group="@group">
+					<FluentText As="TextTag.H3" Size="TextSize.Size300" Weight="TextWeight.Semibold" Block="true" Margin="@Margin.Bottom2">@group.Text()</FluentText>
+					<ul class="gfo-player-bars">
+						@foreach (var rating in AttributeGroups.Members(group))
+						{
+							<li class="gfo-player-bar">
+								<span class="gfo-player-attribute">@rating.Text()</span>
+								<RatingBar Value="Player.Attributes[rating]" Label="@rating.Text()" />
+							</li>
+						}
+					</ul>
+				</section>
+			}
+		</div>
+	</FluentCard>
+
+	<div class="gfo-player-blocks">
+		@* Each measurable with its unit, decimals in the current culture (#5) *@
+		<FluentCard Width="100%" Shadow="CardShadow.None" Padding="@Padding.All5">
+			<FluentText As="TextTag.H2" Size="TextSize.Size400" Weight="TextWeight.Semibold" Block="true" Margin="@Margin.Bottom3">Measurables</FluentText>
+			<dl class="gfo-player-facts" data-testid="measurables">
+				@foreach (var measurable in Measurables)
+				{
+					<dt>@measurable.Text()</dt>
+					<dd class="gfo-num">@PlayerText.Measurable(measurable, Player.Measurables[measurable])</dd>
+				}
+			</dl>
+		</FluentCard>
+
+		@* Age and birth date, hometown, college, experience and the draft (#6) *@
+		<FluentCard Width="100%" Shadow="CardShadow.None" Padding="@Padding.All5">
+			<FluentText As="TextTag.H2" Size="TextSize.Size400" Weight="TextWeight.Semibold" Block="true" Margin="@Margin.Bottom3">Bio</FluentText>
+			<dl class="gfo-player-facts" data-testid="bio">
+				<dt>Age</dt>
+				<dd>@($"{Player.Row.Age} · born {Player.BirthDate.ToString("MMM d, yyyy", CultureInfo.CurrentCulture)}")</dd>
+				<dt>Hometown</dt>
+				<dd>@($"{Player.HometownName}, {Player.HometownState}")</dd>
+				<dt>College</dt>
+				<dd>@Player.College</dd>
+				<dt>Experience</dt>
+				<dd>@Experience(Player.Experience)</dd>
+				<dt>Draft</dt>
+				<dd>
+					@if (Player.Draft is { } draft && DraftTeam is not null)
+					{
+						@($"{draft.Season} · Round {draft.Round}, pick {draft.Pick} · ")<TeamLink Team="DraftTeam" />
+					}
+					else
+					{
+						@("Undrafted")
+					}
+				</dd>
+			</dl>
+		</FluentCard>
+
+		@* Each trait's level for your own player; "Unknown" for anyone else's, and before the pick (#7, D-092 #2) *@
+		<FluentCard Width="100%" Shadow="CardShadow.None" Padding="@Padding.All5">
+			<FluentText As="TextTag.H2" Size="TextSize.Size400" Weight="TextWeight.Semibold" Block="true" Margin="@Margin.Bottom3">Personality</FluentText>
+			<dl class="gfo-player-facts" data-testid="personality">
+				@foreach (var trait in Traits)
+				{
+					<dt>@trait.Text()</dt>
+					<dd>@(Player.Personality is { } personality ? personality[trait].Text() : "Unknown")</dd>
+				}
+			</dl>
+		</FluentCard>
+	</div>
+</FluentStack>
+
+@code {
+	private static readonly AttributeGroup[] Groups = Enum.GetValues<AttributeGroup>();
+	private static readonly Measurable[] Measurables = Enum.GetValues<Measurable>();
+	private static readonly PersonalityTrait[] Traits = Enum.GetValues<PersonalityTrait>();
+
+	[Parameter, EditorRequired] public PlayerDetailDto Player { get; set; } = default!;
+
+	/// <summary>The player's team, or null for a free agent.</summary>
+	[Parameter] public TeamIdentityDto? Team { get; set; }
+
+	/// <summary>The team that drafted him, or null when he went undrafted.</summary>
+	[Parameter] public TeamIdentityDto? DraftTeam { get; set; }
+
+	/// <summary>Accrued seasons (F-03 §4.8): "Rookie" before the first.</summary>
+	private static string Experience(int seasons) => seasons switch
+	{
+		0 => "Rookie",
+		1 => "1 season",
+		_ => $"{seasons} seasons",
+	};
+}

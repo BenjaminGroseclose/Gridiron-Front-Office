@@ -68,7 +68,7 @@ The rest of M1 is story cards, in the order of work. A card's status is one word
 | [S-002](../stories/S-002_LEAGUE_PAGE.md) | Browse the league by conference and division | ✅ Done · 2026-11-25 |
 | [S-003](../stories/S-003_TEAM_PAGE.md) | Every team has a page | ✅ Done · 2026-12-14 |
 | [S-004](../stories/S-004_HOME.md) | Home shows your team | ✅ Done · 2026-12-14 |
-| [S-005](../stories/S-005_PLAYER_PAGE.md) | A player's full profile | Draft · 2026-11-19 |
+| [S-005](../stories/S-005_PLAYER_PAGE.md) | A player's full profile | Done · 2026-12-14 |
 | [S-006](../stories/S-006_CONTRACT_BLOCK.md) | A player's contract, season by season | Draft · 2026-11-19 |
 | [S-007](../stories/S-007_PLAYER_PEEK.md) | Every player name opens the peek | Draft · 2026-11-19 |
 | [S-008](../stories/S-008_ROSTER_GRID.md) | A team's roster in a grid | Draft · 2026-11-19 |

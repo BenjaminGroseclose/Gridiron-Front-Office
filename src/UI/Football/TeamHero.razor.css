@@ -10,6 +10,16 @@
 	color: var(--gfo-team-on-fill);
 }
 
+/* A band without a team (a free agent's, S-005) is a panel like the cards: Surface 1, Border strong and the normal
+   text color. Fluent's Background3 is GFO's Ground, so a band of it vanished into the page (S-005's pane check);
+   Surface 3 is a hair off the Ground in light mode and is the position pill's own fill. The chips' Ground tray reads
+   on Surface 1. */
+.gfo-team-hero.is-neutral {
+	background: var(--colorNeutralBackground1);
+	border: 1px solid var(--colorNeutralStroke1);
+	color: var(--colorNeutralForeground1);
+}
+
 .gfo-team-hero-text {
 	flex: 1 1 auto;
 	min-width: 0;
