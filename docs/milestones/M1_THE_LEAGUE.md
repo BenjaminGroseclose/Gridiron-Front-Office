@@ -79,6 +79,7 @@ The rest of M1 is story cards, in the order of work. A card's status is one word
 | [S-019](../stories/S-019_PLAYER_PAGE_COLUMNS.md) | The Player page: the ratings across, the facts in a row | Done · 2026-12-15 |
 | [S-020](../stories/S-020_POSITION_GROUPS.md) | The groups that matter for a player's position | Done · 2026-12-15 |
 | [S-021](../stories/S-021_RATING_BAR_CHIP.md) | An attribute bar's number is a tier chip (D-108) | Done · 2026-12-15 |
+| [S-022](../stories/S-022_HIDE_UNUSED_GROUPS.md) | Hide the groups a player's position doesn't use | Done · 2026-12-15 |
 
 ## 4. The work packages in detail
 

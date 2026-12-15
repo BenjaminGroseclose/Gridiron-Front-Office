@@ -13,6 +13,10 @@
 		{
 			<p class="gfo-team-hero-kicker">@Kicker</p>
 		}
+		@if (AboveSubtitleContent is not null)
+		{
+			<div class="gfo-team-hero-above-subtitle">@AboveSubtitleContent</div>
+		}
 		<h1 class="gfo-team-hero-title gfo-display" id="@HeadingID">
 			@if (LinkTitle && Team is not null)
 			{
@@ -62,6 +66,9 @@
 
 	/// <summary>Markup in the subtitle's place (S-005: the player's pill, number and team), instead of <see cref="Subtitle"/>.</summary>
 	[Parameter] public RenderFragment? SubtitleContent { get; set; }
+
+	/// <summary>Markup in the subtitle's place (S-005: the player's pill, number and team), instead of <see cref="Subtitle"/>.</summary>
+	[Parameter] public RenderFragment? AboveSubtitleContent { get; set; }
 
 	/// <summary>The heading's id, for a section's <c>aria-labelledby</c>.</summary>
 	[Parameter] public string? HeadingID { get; set; }

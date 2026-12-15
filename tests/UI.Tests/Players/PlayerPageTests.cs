@@ -23,8 +23,8 @@ namespace GridironFrontOffice.UI.Tests.Players;
 /// band, the ratings by group, the measurables, the bio and the personality, each checked against the player's own
 /// detail read; an unknown id; and the page reused from one player to the next, with a load the next id overtook dropped
 /// (the reader sits behind a <see cref="ReadGate{THeld}"/> on the detail). #3, #4 and #5's formats are
-/// <c>AttributeGroupsTests</c> and <c>PlayerTextTests</c>; #11 is the pane's. S-020 marks the groups the player's position weighs. S-019 lays the page out (the ratings in
-/// three columns, the facts in a row under them) and S-006 adds the contract at its foot, whose words are
+/// <c>AttributeGroupsTests</c> and <c>PlayerTextTests</c>; #11 is the pane's. S-020 marks the groups the player's position weighs, and S-022 hides the others until "Show all". S-019 laid the page out, S-022 puts
+/// the ratings in one column beside the facts, and S-006 adds the contract at its foot, whose words are
 /// <c>ContractTextTests</c>'.
 /// </summary>
 public sealed class PlayerPageTests : RealScreenContext, IClassFixture<GeneratedSeed42>
@@ -103,26 +103,19 @@ public sealed class PlayerPageTests : RealScreenContext, IClassFixture<Generated
 		Squash(cut.Find("h1").TextContent).ShouldBe($"{agent.FirstName} {agent.LastName}");
 	}
 
-	// ---- #2 Ratings (S-019 #1: three columns, in F-03 §4.2's order) ----
-
-	private static readonly AttributeGroup[][] Columns =
-	[
-		[AttributeGroup.Physical, AttributeGroup.Mental, AttributeGroup.Passing],
-		[AttributeGroup.BallCarrying, AttributeGroup.Receiving, AttributeGroup.Blocking],
-		[AttributeGroup.Defense, AttributeGroup.SpecialTeams],
-	];
+	// ---- #2 Ratings (S-019 #1, S-022 #3: one column of groups, in F-03 §4.2's order) ----
 
 	[Fact]
-	public async Task The_ratings_are_three_columns_of_groups_each_attribute_a_named_bar()   // S-019 #1
+	public async Task The_ratings_are_one_column_of_groups_each_attribute_a_named_bar()   // S-019 #1, S-022 #3
 	{
 		await OpenLeagueAsync(_seed.League);
 		await PickAsync(Yours);
 		var player = await DetailAsync((await FirstOnAsync(Rival)).PlayerID);
 		var cut = await RenderPageAsync(player.Row.PlayerID);
+		await ToggleAsync(cut);   // S-022: every group, not just the counted ones
 
-		var columns = cut.Find("[data-testid=ratings]").QuerySelectorAll(".gfo-player-column");
-		columns.Select(GroupsIn).ShouldBe(Columns.Select(c => c.Select(g => (string?)g.ToString())),
-			"Physical, Mental, Passing; Ball carrying, Receiving, Blocking; Defense, Special teams.");
+		GroupsOf(cut).ShouldBe(Enum.GetValues<AttributeGroup>().Select(g => g.ToString()), "Every group, in F-03 §4.2's order.");
+		cut.Find("[data-testid=ratings]").Children.ShouldAllBe(c => c.LocalName == "section", "One column: the groups with no wrappers.");
 
 		foreach (var section in cut.FindAll("[data-testid=ratings] section[data-group]"))
 		{
@@ -153,6 +146,7 @@ public sealed class PlayerPageTests : RealScreenContext, IClassFixture<Generated
 		await PickAsync(Yours);
 		var player = await FindAsync(d => d.Row.Position == position, $"a rostered {position}");
 		var cut = await RenderPageAsync(player.Row.PlayerID);
+		await ToggleAsync(cut);   // S-022: the others show only on demand
 
 		foreach (var section in cut.FindAll("[data-testid=ratings] section[data-group]"))
 		{
@@ -182,25 +176,53 @@ public sealed class PlayerPageTests : RealScreenContext, IClassFixture<Generated
 		}
 
 		cut.FindAll("[data-testid=ratings] section[data-counted=true]").Count.ShouldBe(counted.Length);
+		cut.FindAll("[data-testid=ratings] section[data-group]").Count.ShouldBe(8);
 	}
 
+	// ---- S-022 The others hidden until "Show all" ----
+
 	[Theory]
-	[InlineData(Position.QB)]
-	[InlineData(Position.K)]
-	public async Task The_ratings_note_names_the_position(Position position)   // S-020 #4
+	[InlineData(Position.QB, new[] { AttributeGroup.Physical, AttributeGroup.Mental, AttributeGroup.Passing, AttributeGroup.BallCarrying })]
+	[InlineData(Position.K, new[] { AttributeGroup.Physical, AttributeGroup.Mental, AttributeGroup.SpecialTeams })]
+	public async Task Only_the_counted_groups_show_until_show_all(Position position, AttributeGroup[] counted)   // S-022 #1 to #3
 	{
 		await OpenLeagueAsync(_seed.League);
 		await PickAsync(Yours);
 		var player = await FindAsync(d => d.Row.Position == position, $"a rostered {position}");
 		var cut = await RenderPageAsync(player.Row.PlayerID);
+		var shown = counted.Sum(g => AttributeGroups.Members(g).Count);
 
-		Squash(cut.Find("[data-testid=ratings-note]").TextContent).ShouldBe($"42 attributes · groups that matter for {position} in full color");
+		// #1: only the counted groups, in order
+		GroupsOf(cut).ShouldBe(counted.Select(g => g.ToString()), $"A {position} opens on the groups his OVR weighs.");
+		cut.FindAll("[data-testid=ratings] section[data-counted=false]").ShouldBeEmpty("The others aren't in the page.");
+		cut.FindAll("[data-testid=ratings] .gfo-rating-bar").Count.ShouldBe(shown);
+		Squash(cut.Find("[data-testid=ratings-count]").TextContent).ShouldBe($"{shown} of 42 attributes");
+		Squash(cut.Find("[data-testid=ratings-toggle]").TextContent).ShouldBe("Show all");
+
+		// #2: pressed, every group, the others muted
+		await ToggleAsync(cut);
+		GroupsOf(cut).ShouldBe(Enum.GetValues<AttributeGroup>().Select(g => g.ToString()), "Every group, in order.");
+		cut.FindAll("[data-testid=ratings] section[data-counted=false]").Count.ShouldBe(8 - counted.Length);
+		cut.FindAll("[data-testid=ratings] .gfo-rating-bar").Count.ShouldBe(42);
+		Squash(cut.Find("[data-testid=ratings-count]").TextContent).ShouldBe("42 of 42 attributes");
+		Squash(cut.Find("[data-testid=ratings-toggle]").TextContent).ShouldBe("Hide unused");
+
+		// Pressed again, hidden again
+		await ToggleAsync(cut);
+		GroupsOf(cut).ShouldBe(counted.Select(g => g.ToString()));
+		Squash(cut.Find("[data-testid=ratings-count]").TextContent).ShouldBe($"{shown} of 42 attributes");
+		Squash(cut.Find("[data-testid=ratings-toggle]").TextContent).ShouldBe("Show all");
 	}
 
-	// ---- S-019 #2 The facts' row ----
+	private static Task ToggleAsync(IRenderedComponent<PlayerPage> cut) => cut.Find("[data-testid=ratings-toggle]").ClickAsync(new());
+
+	private static string[] GroupsOf(IRenderedComponent<PlayerPage> cut) =>
+		[.. cut.Find("[data-testid=ratings]").QuerySelectorAll("section[data-group]").Select(s => s.GetAttribute("data-group") ?? "")];
+
+	// ---- S-019 #2, S-022 #3 The facts beside the ratings ----
 
 	[Fact]
-	public async Task The_facts_are_one_row_after_the_ratings()   // S-019 #2
+	public async Task The_facts_stack_beside_the_ratings()   // S-019 #2, S-022 #3
 	{
 		await OpenLeagueAsync(_seed.League);
 		await PickAsync(Yours);
@@ -209,15 +231,14 @@ public sealed class PlayerPageTests : RealScreenContext, IClassFixture<Generated
 
 		var facts = cut.Find("[data-testid=player-facts]");
 		facts.QuerySelectorAll("dl[data-testid]").Select(d => d.GetAttribute("data-testid")).ShouldBe(["measurables", "bio", "personality"]);
-		facts.QuerySelector("[data-testid=ratings]").ShouldBeNull("The ratings are their own card, above the row.");
+		facts.QuerySelector("[data-testid=ratings]").ShouldBeNull("The ratings are their own card, beside the facts.");
+		facts.ParentElement.ShouldNotBeNull().ClassList.ShouldContain("gfo-player-body", "The facts are the body's second column.");
+		cut.Find("[data-testid=ratings]").Closest(".gfo-player-body").ShouldBe(facts.ParentElement, "The ratings are its first.");
 
 		// One query, so both come from the same render, in document order
 		cut.FindAll("[data-testid=ratings], [data-testid=player-facts]").Select(e => e.GetAttribute("data-testid"))
-			.ShouldBe(["ratings", "player-facts"], "The facts come after the ratings.");
+			.ShouldBe(["ratings", "player-facts"], "The ratings on the left, then the facts.");
 	}
-
-	private static IEnumerable<string?> GroupsIn(IElement column) =>
-		column.QuerySelectorAll("section[data-group]").Select(s => s.GetAttribute("data-group"));
 
 	// ---- #5 Measurables ----
 
@@ -442,12 +463,13 @@ public sealed class PlayerPageTests : RealScreenContext, IClassFixture<Generated
 		await PickAsync(Yours);
 		var first = await FirstOnAsync(Yours);
 		var second = await FirstOnAsync(Rival);
+		var bars = (await DetailAsync(second.PlayerID)).CountedGroups.Sum(g => AttributeGroups.Members(g).Count);   // S-022: his counted groups
 		var cut = await RenderPageAsync(first.PlayerID);
 
 		cut.Render(p => p.Add(x => x.ID, second.PlayerID.Value));   // the router reuses the page and sets its new id
 
 		await cut.WaitForAssertionAsync(() => Squash(cut.Find("h1").TextContent).ShouldBe($"{second.FirstName} {second.LastName}"), Bound);
-		await cut.WaitForAssertionAsync(() => cut.FindAll("[data-testid=ratings] .gfo-rating-bar").Count.ShouldBe(42), Bound);
+		await cut.WaitForAssertionAsync(() => cut.FindAll("[data-testid=ratings] .gfo-rating-bar").Count.ShouldBe(bars), Bound);
 	}
 
 	[Fact]

@@ -26,17 +26,25 @@
 	min-height: 0;
 }
 
-/* The ratings' three columns (S-019 #1). 260 px holds the longest name, "Pass rush (finesse)", beside its bar (at 240
-   it clipped, S-005's gallery check); a card too narrow for three wraps them */
-.gfo-player-columns {
+/* S-022 #3: the ratings on the left, the facts stacked on the right, 3 : 2, so the measurables' pairs keep their two
+   to a row (about 470 px at the 1,280 px minimum window). Each column is as tall as its own cards. One column under
+   1,200 px (the DevHost only) */
+.gfo-player-body {
 	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-	gap: 24px 32px;
+	grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+	align-items: start;
+	gap: 24px;
 }
 
-.gfo-player-column {
+@media (width < 1200px) {
+	.gfo-player-body {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+/* The ratings' groups, one under another (S-022 #3) */
+.gfo-player-groups {
 	display: grid;
-	align-content: start;
 	gap: 24px;
 }
 
@@ -48,12 +56,12 @@
 	list-style: none;
 }
 
-/* A counted group's average beside its name (S-020 #2): "Avg" muted, then the chip */
 /* S-020: a head with an Avg chip and one with "Not used at …" stand the same height, so groups side by side line up */
 .gfo-player-group ::deep .gfo-player-group-head {
 	min-height: 22px;
 }
 
+/* A counted group's average beside its name (S-020 #2): "Avg" muted, then the chip */
 .gfo-player-average {
 	display: inline-flex;
 	align-items: center;
@@ -93,19 +101,10 @@
 	text-align: right;
 }
 
-/* The facts' row (S-019 #2): Measurables and Bio wider than Personality, as the owner's mockup has them, so the
-   measurables' pairs and the draft line have room. One column under 1,200 px, where the pairs would wrap (the DevHost
-   only: the window's minimum is 1,280) */
-.gfo-player-facts-row {
+/* The facts' cards stacked beside the ratings (S-022 #3) */
+.gfo-player-side {
 	display: grid;
-	grid-template-columns: minmax(0, 3fr) minmax(0, 3fr) minmax(0, 2fr);
 	gap: 24px;
-}
-
-@media (width < 1200px) {
-	.gfo-player-facts-row {
-		grid-template-columns: minmax(0, 1fr);
-	}
 }
 
 /* The measurables two to a row (S-019 #3), each label muted on the left of its value */

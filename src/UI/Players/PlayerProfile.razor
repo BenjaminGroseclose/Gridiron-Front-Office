@@ -8,7 +8,7 @@
 	@* The band in the team's colors, neutral for a free agent (#1): the name is the page's h1, the pill, the number and
 	   the team under it, and the two chips at its right end on a tray of the page's Ground, as the Team page's are *@
 	<TeamHero Team="Team" Title="@($"{Player.Row.FirstName} {Player.Row.LastName}")">
-		<SubtitleContent>
+		<AboveSubtitleContent>
 			<span class="gfo-player-line">
 				<PositionPill Value="Player.Row.Position" />
 				@if (Player.Row.JerseyNumber is { } number)
@@ -24,6 +24,15 @@
 					<span>Free agent</span>
 				}
 			</span>
+		</AboveSubtitleContent>
+		<SubtitleContent>
+			<span class="gfo-player-line">
+				<span>Age @Player.Row.Age </span>
+				&middot;
+				<span>@Player.Experience season</span>
+				&middot;
+				<span>@Player.College</span>
+			</span>
 		</SubtitleContent>
 		<ChildContent>
 			<div class="gfo-player-chips" data-testid="player-chips">
@@ -36,106 +45,106 @@
 		</ChildContent>
 	</TeamHero>
 
-	@* The ratings across the page (S-019 #1): the eight groups in F-03 §4.2's order, in three columns, each attribute a bar
-	   with its name beside it *@
-	<FluentCard Width="100%" Shadow="CardShadow.None" Padding="@Padding.All5">
-		<FluentStack HorizontalAlignment="HorizontalAlignment.SpaceBetween" VerticalAlignment="VerticalAlignment.Center" Margin="@Margin.Bottom3">
-			<FluentText As="TextTag.H2" Size="TextSize.Size400" Weight="TextWeight.Semibold">Ratings</FluentText>
-			@* S-020 #4: which groups are in full color, and why *@
-			<FluentText Size="TextSize.Size200" Color="Color.Custom" CustomColor="var(--colorNeutralForeground2)" data-testid="ratings-note">@($"42 attributes · groups that matter for {Player.Row.Position} in full color")</FluentText>
-		</FluentStack>
-		<div class="gfo-player-columns" data-testid="ratings">
-			@foreach (var groups in Columns)
-			{
-				<div class="gfo-player-column">
-					@foreach (var group in groups)
-					{
-						var counted = Player.CountedGroups.Contains(group);
-						@* S-020: a group the position's OVR weighs shows its average; any other says so and mutes its bars *@
-						<section class="gfo-player-group" data-group="@group" data-counted="@(counted ? "true" : "false")">
-							<FluentStack HorizontalAlignment="HorizontalAlignment.SpaceBetween" VerticalAlignment="VerticalAlignment.Center" Margin="@Margin.Bottom2" Class="gfo-player-group-head">
-								<FluentText As="TextTag.H3" Size="TextSize.Size300" Weight="TextWeight.Semibold">@group.Text()</FluentText>
-								@if (counted)
-								{
-									<span class="gfo-player-average">Avg <RatingChip Value="Average(group)" data-testid="group-average" /></span>
-								}
-								else
-								{
-									<FluentText Size="TextSize.Size200" Color="Color.Custom" CustomColor="var(--colorNeutralForeground2)">@($"Not used at {Player.Row.Position}")</FluentText>
-								}
-							</FluentStack>
-							<ul class="gfo-player-bars">
-								@foreach (var rating in AttributeGroups.Members(group))
-								{
-									<li class="gfo-player-bar">
-										<span class="gfo-player-attribute">@rating.Text()</span>
-										<RatingBar Value="Player.Attributes[rating]" Label="@rating.Text()" Muted="!counted" />
-									</li>
-								}
-							</ul>
-						</section>
-					}
-				</div>
-			}
-		</div>
-	</FluentCard>
-
-	@* The facts in a row under them (S-019 #2) *@
-	<div class="gfo-player-facts-row" data-testid="player-facts">
-		@* Each measurable with its unit, two to a row, decimals in the current culture (S-005 #5, S-019 #3) *@
+	@* S-022 #3: the ratings on the left, the facts stacked on the right *@
+	<div class="gfo-player-body">
+		@* The ratings (S-019 #1): the groups in F-03 §4.2's order, one column of them, each attribute a bar with its name beside
+		   it. S-022: only the groups the position counts until "Show all" *@
 		<FluentCard Width="100%" Shadow="CardShadow.None" Padding="@Padding.All5">
 			<FluentStack HorizontalAlignment="HorizontalAlignment.SpaceBetween" VerticalAlignment="VerticalAlignment.Center" Margin="@Margin.Bottom3">
-				<FluentText As="TextTag.H2" Size="TextSize.Size400" Weight="TextWeight.Semibold">Measurables</FluentText>
-				<FluentText Size="TextSize.Size200" Color="Color.Custom" CustomColor="var(--colorNeutralForeground2)">Combine</FluentText>
+				<FluentText As="TextTag.H2" Size="TextSize.Size400" Weight="TextWeight.Semibold">Ratings</FluentText>
+				<FluentStack Width="auto" VerticalAlignment="VerticalAlignment.Center" HorizontalGap="8px">
+					<FluentText Size="TextSize.Size200" Color="Color.Custom" CustomColor="var(--colorNeutralForeground2)" data-testid="ratings-count">@($"{ShownGroups.Sum(g => AttributeGroups.Members(g).Count)} of 42 attributes")</FluentText>
+					<FluentButton Appearance="ButtonAppearance.Outline" Size="ButtonSize.Small" OnClick="Toggle" data-testid="ratings-toggle">@(_showAll ? "Hide unused" : "Show all")</FluentButton>
+				</FluentStack>
 			</FluentStack>
-			<dl class="gfo-player-pairs" data-testid="measurables">
-				@foreach (var measurable in Measurables)
+			<div class="gfo-player-groups" data-testid="ratings">
+				@foreach (var group in ShownGroups)
 				{
-					<div class="gfo-player-pair">
-						<dt>@measurable.Text()</dt>
-						<dd class="gfo-num">@PlayerText.Measurable(measurable, Player.Measurables[measurable])</dd>
-					</div>
+					var counted = Player.CountedGroups.Contains(group);
+					@* S-020: a group the position's OVR weighs shows its average; any other says so and mutes its bars *@
+					<section class="gfo-player-group" data-group="@group" data-counted="@(counted ? "true" : "false")">
+						<FluentStack HorizontalAlignment="HorizontalAlignment.SpaceBetween" VerticalAlignment="VerticalAlignment.Center" Margin="@Margin.Bottom2" Class="gfo-player-group-head">
+							<FluentText As="TextTag.H3" Size="TextSize.Size300" Weight="TextWeight.Semibold">@group.Text()</FluentText>
+							@if (counted)
+							{
+								<span class="gfo-player-average">Avg <RatingChip Value="Average(group)" data-testid="group-average" /></span>
+							}
+							else
+							{
+								<FluentText Size="TextSize.Size200" Color="Color.Custom" CustomColor="var(--colorNeutralForeground2)">@($"Not used at {Player.Row.Position}")</FluentText>
+							}
+						</FluentStack>
+						<ul class="gfo-player-bars">
+							@foreach (var rating in AttributeGroups.Members(group))
+							{
+								<li class="gfo-player-bar">
+									<span class="gfo-player-attribute">@rating.Text()</span>
+									<RatingBar Value="Player.Attributes[rating]" Label="@rating.Text()" Muted="!counted" />
+								</li>
+							}
+						</ul>
+					</section>
 				}
-			</dl>
+			</div>
 		</FluentCard>
 
-		@* Age and birth date, hometown, college, experience and the draft (#6) *@
-		<FluentCard Width="100%" Shadow="CardShadow.None" Padding="@Padding.All5">
-			<FluentText As="TextTag.H2" Size="TextSize.Size400" Weight="TextWeight.Semibold" Block="true" Margin="@Margin.Bottom3">Bio</FluentText>
-			<dl class="gfo-player-facts" data-testid="bio">
-				<dt>Age</dt>
-				<dd>@($"{Player.Row.Age} · born {Player.BirthDate.ToString("MMM d, yyyy", CultureInfo.CurrentCulture)}")</dd>
-				<dt>Hometown</dt>
-				<dd>@($"{Player.HometownName}, {Player.HometownState}")</dd>
-				<dt>College</dt>
-				<dd>@Player.College</dd>
-				<dt>Experience</dt>
-				<dd>@Experience(Player.Experience)</dd>
-				<dt>Draft</dt>
-				<dd>
-					@if (Player.Draft is { } draft && DraftTeam is not null)
+		@* The facts stacked beside them (S-019 #2, S-022 #3) *@
+		<div class="gfo-player-side" data-testid="player-facts">
+			@* Each measurable with its unit, two to a row, decimals in the current culture (S-005 #5, S-019 #3) *@
+			<FluentCard Width="100%" Shadow="CardShadow.None" Padding="@Padding.All5">
+				<FluentStack HorizontalAlignment="HorizontalAlignment.SpaceBetween" VerticalAlignment="VerticalAlignment.Center" Margin="@Margin.Bottom3">
+					<FluentText As="TextTag.H2" Size="TextSize.Size400" Weight="TextWeight.Semibold">Measurables</FluentText>
+					<FluentText Size="TextSize.Size200" Color="Color.Custom" CustomColor="var(--colorNeutralForeground2)">Combine</FluentText>
+				</FluentStack>
+				<dl class="gfo-player-pairs" data-testid="measurables">
+					@foreach (var measurable in Measurables)
 					{
-						@($"{draft.Season} · Round {draft.Round}, pick {draft.Pick} · ")<TeamLink Team="DraftTeam" />
+						<div class="gfo-player-pair">
+							<dt>@measurable.Text()</dt>
+							<dd class="gfo-num">@PlayerText.Measurable(measurable, Player.Measurables[measurable])</dd>
+						</div>
 					}
-					else
-					{
-						@("Undrafted")
-					}
-				</dd>
-			</dl>
-		</FluentCard>
+				</dl>
+			</FluentCard>
 
-		@* Each trait's level for your own player; "Unknown" for anyone else's, and before the pick (#7, D-092 #2) *@
-		<FluentCard Width="100%" Shadow="CardShadow.None" Padding="@Padding.All5">
-			<FluentText As="TextTag.H2" Size="TextSize.Size400" Weight="TextWeight.Semibold" Block="true" Margin="@Margin.Bottom3">Personality</FluentText>
-			<dl class="gfo-player-facts" data-testid="personality">
-				@foreach (var trait in Traits)
-				{
-					<dt>@trait.Text()</dt>
-					<dd>@(Player.Personality is { } personality ? personality[trait].Text() : "Unknown")</dd>
-				}
-			</dl>
-		</FluentCard>
+			@* Age and birth date, hometown, college, experience and the draft (#6) *@
+			<FluentCard Width="100%" Shadow="CardShadow.None" Padding="@Padding.All5">
+				<FluentText As="TextTag.H2" Size="TextSize.Size400" Weight="TextWeight.Semibold" Block="true" Margin="@Margin.Bottom3">Bio</FluentText>
+				<dl class="gfo-player-facts" data-testid="bio">
+					<dt>Age</dt>
+					<dd>@($"{Player.Row.Age} · born {Player.BirthDate.ToString("MMM d, yyyy", CultureInfo.CurrentCulture)}")</dd>
+					<dt>Hometown</dt>
+					<dd>@($"{Player.HometownName}, {Player.HometownState}")</dd>
+					<dt>College</dt>
+					<dd>@Player.College</dd>
+					<dt>Experience</dt>
+					<dd>@Experience(Player.Experience)</dd>
+					<dt>Draft</dt>
+					<dd>
+						@if (Player.Draft is { } draft && DraftTeam is not null)
+						{
+							@($"{draft.Season} · Round {draft.Round}, pick {draft.Pick} · ")<TeamLink Team="DraftTeam" />
+						}
+						else
+						{
+							@("Undrafted")
+						}
+					</dd>
+				</dl>
+			</FluentCard>
+
+			@* Each trait's level for your own player; "Unknown" for anyone else's, and before the pick (#7, D-092 #2) *@
+			<FluentCard Width="100%" Shadow="CardShadow.None" Padding="@Padding.All5">
+				<FluentText As="TextTag.H2" Size="TextSize.Size400" Weight="TextWeight.Semibold" Block="true" Margin="@Margin.Bottom3">Personality</FluentText>
+				<dl class="gfo-player-facts" data-testid="personality">
+					@foreach (var trait in Traits)
+					{
+						<dt>@trait.Text()</dt>
+						<dd>@(Player.Personality is { } personality ? personality[trait].Text() : "Unknown")</dd>
+					}
+				</dl>
+			</FluentCard>
+		</div>
 	</div>
 
 	@* The contract at the foot (S-006, F-12 §8): its span, F-12's sentence, and a row for this season and each one left.
@@ -178,13 +187,8 @@
 </FluentStack>
 
 @code {
-	// The ratings' three columns (S-019 #1): F-03 §4.2's order, flowed 3, 3, 2
-	private static readonly AttributeGroup[][] Columns =
-	[
-		[AttributeGroup.Physical, AttributeGroup.Mental, AttributeGroup.Passing],
-		[AttributeGroup.BallCarrying, AttributeGroup.Receiving, AttributeGroup.Blocking],
-		[AttributeGroup.Defense, AttributeGroup.SpecialTeams],
-	];
+	// F-03 §4.2's order (S-019 #1), the enum's
+	private static readonly AttributeGroup[] Groups = Enum.GetValues<AttributeGroup>();
 
 	private static readonly Measurable[] Measurables = Enum.GetValues<Measurable>();
 	private static readonly PersonalityTrait[] Traits = Enum.GetValues<PersonalityTrait>();
@@ -196,6 +200,18 @@
 
 	/// <summary>The team that drafted him, or null when he went undrafted.</summary>
 	[Parameter] public TeamIdentityDto? DraftTeam { get; set; }
+
+	// S-022: the groups the position doesn't count show only after "Show all", for as long as the page is open
+	private bool _showAll;
+
+	private IReadOnlyList<AttributeGroup> ShownGroups =>
+		_showAll ? Groups : [.. Groups.Where(Player.CountedGroups.Contains)];
+
+	private Task Toggle()
+	{
+		_showAll = !_showAll;
+		return Task.CompletedTask;
+	}
 
 	/// <summary>
 	/// A group's average (S-020 #2): the plain mean of its shown ratings, which <c>RatingChip</c> rounds like any rating.

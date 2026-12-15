@@ -15,8 +15,8 @@ The Player page reads like a scouting sheet. Under the band, one wide Ratings ca
    - Ball carrying, Receiving, Blocking;
    - Defense, Special teams.
 
-   Each group is under its name, and each attribute is a `RatingBar` labeled with its name, 42 in all, showing the player's perceived rating. The columns wrap when the card is narrower than three 260 px columns. → `PlayerPageTests.The_ratings_are_three_columns_of_groups_each_attribute_a_named_bar`
-2. **The facts in a row:** under the ratings, one row (`player-facts`) of the Measurables, Bio and Personality cards, in that order, side by side from the 1,280 px minimum window up. Narrower, they wrap. → `PlayerPageTests.The_facts_are_one_row_after_the_ratings` (the order); side by side is checked in the pane.
+   Each group is under its name, and each attribute is a `RatingBar` labeled with its name, 42 in all, showing the player's perceived rating. The columns wrap when the card is narrower than three 260 px columns. ([S-022](S-022_HIDE_UNUSED_GROUPS.md) #3 replaces the three columns with one, beside the facts, and opens on the groups the position counts.) → `PlayerPageTests.The_ratings_are_three_columns_of_groups_each_attribute_a_named_bar` (now S-022's `The_ratings_are_one_column_of_groups_each_attribute_a_named_bar`)
+2. **The facts in a row:** under the ratings, one row (`player-facts`) of the Measurables, Bio and Personality cards, in that order, side by side from the 1,280 px minimum window up. Narrower, they wrap. ([S-022](S-022_HIDE_UNUSED_GROUPS.md) #3 stacks them beside the ratings.) → `PlayerPageTests.The_facts_are_one_row_after_the_ratings` (the order; now S-022's `The_facts_stack_beside_the_ratings`); side by side is checked in the pane.
 3. **Measurables in pairs:** the card's heading has "Combine" at its right, and its list shows two measurables per row, in the enum's order: Height and Weight, 40-yard and 10-yard split, and so on. The list stays one `dl` of `dt`/`dd` pairs in that order (S-005 #5's tests). Checked in the pane.
 4. **Nothing clips and nothing scrolls sideways** from 1,280 px up, in Dark and Light, on the page and in `/_gallery/player`. Checked in the pane.
 
