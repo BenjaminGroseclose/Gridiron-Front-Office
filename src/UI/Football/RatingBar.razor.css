@@ -4,12 +4,6 @@
 	align-items: center;
 	gap: 10px;
 }
-.value {
-	min-width: 2ch;
-	text-align: right;
-	font-weight: 700;
-	color: var(--gfo-tier);
-}
 .track {
 	position: relative;
 	flex: 1;

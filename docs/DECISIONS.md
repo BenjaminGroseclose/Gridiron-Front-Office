@@ -115,6 +115,7 @@
 | D-105 | Online leagues come into scope: a league server you host, for a league of friends | **Accepted** (when it's built: D-106) |
 | D-106 | The seats are built right after M1, and the league server after M3 | **Accepted** |
 | D-107 | Team strength widens and leans good: the ladder runs from −2.0 to +3.0, and the Starter spread narrows to 6 | **Accepted** (built by S-018) |
+| D-108 | An attribute bar's number is a tier chip | **Accepted** (built by S-021) |
 
 ---
 
@@ -1062,3 +1063,10 @@
 
 - **Options not taken** (same probe): the symmetric range 2.5 alone (the weak end grows as fast as the strong: 50 players under 50 a league); shifting the ladder up 1.0 (18 teams at 80+, 111 players at 90+, Starters averaging 79); halving the ladder's weak side (only 11.2 apart); lifting the Backups' skills (−3.5 → −1.5: still 37 under 50, no more stars). A different team formula doesn't widen the field (on the owner's league: without K, P and LS 9.7 apart; position-weighted 8.4; the best 11 starters 9.2; the weakest five counted twice 9.6). Stretching the shown number around the league mean (×2: 67–87) and showing stars and holes beside it ("7 starters 85+ · 0 under 70") change only the display, and stay possible later.
 - **Consequences:** + A league opens with real contenders (13 teams at 80+), no team under 70, and the gap the owner asked for. + More good players than bad, as in the NFL. − "90" means less: 67.5 players a league reach it (20 today), and a contender can carry many of them. − Each tier's OVR widens (Backup SDs about 9, Starter SDs about 8), and the tier targets are re-set to match, which changes what the tier test protects. − Every league changes: seed 42's golden league is re-approved, and every number D-098 recorded is replaced. − Pay is untouched (D-082 #2): contracts follow each position's ranks, so the cap band should still fit; S-018 measures it. − Still a guess until games: M2/M3 tune it against wins.
+
+## D-108: An attribute bar's number is a tier chip
+- **Status:** **Accepted** (owner, 2026-12-15: *"Can the attribute ratings on the player card with the bars also be wrapped in a chip style"*, then, shown the chips on the gallery in both modes and asked *"Should I record D-108 and build the chips as S-021?"*: *"Yes build those"*). Amends [D-094](#d-094-the-crest-gets-a-rim-and-a-halo-and-its-monogram-falls-back-below-31-potential-grades-take-the-rating-colors-the-bar-is-a-marker) #4, [VISUAL_DESIGN.md](VISUAL_DESIGN.md) §6 and [UI_DESIGN_SYSTEM.md](architecture/UI_DESIGN_SYSTEM.md) §3.4 and §5.4.
+- **Why:** D-094 #4 drew `RatingBar`'s number as plain text in its tier color. On the Player page (S-019) the band's OVR and potential are chips, and the 42 attributes under them read as a different kind of number.
+- **Decision:** `RatingBar`'s number is a `.gfo-tier-chip`, the same pill as `RatingChip`: the tier's color on its opaque tint. The track and the marker are unchanged, and so is M6's range band under the marker. Every attribute bar takes it, wherever it's used (the Player page now; scouting and the draft later). The Player page's bar cell widens from 120 to 150 px, so the track keeps about 107 px at the 1,280 px window (77 px if the cell stayed 120).
+- **Options not taken:** plain numbers (D-094 #4 as written: a quieter page); chips on the Player page only, through a parameter (two looks for one component).
+- **Consequences:** + One look for every rating number. − 42 chips make the ratings card louder than 42 colored numbers. − A muted bar ([S-020](stories/S-020_POSITION_GROUPS.md), a group a position doesn't use) needs a muted chip, not just a neutral number.

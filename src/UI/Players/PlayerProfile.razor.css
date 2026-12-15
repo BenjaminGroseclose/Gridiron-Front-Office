@@ -11,11 +11,19 @@
 .gfo-player-chips {
 	display: flex;
 	align-items: center;
+	height: 40px;
 	gap: 12px;
 	padding: 8px 14px;
 	border-radius: var(--gfo-radius-m);
 	background: var(--colorNeutralBackground3);
 	color: var(--colorNeutralForeground1);
+}
+
+/* The tray's dividers span its content, top to bottom: Fluent gives a vertical divider a min-height of 84 px, which
+   hung it 22 px past the 40 px tray on each side. Strong (Stroke 1) reads on the tray's Ground in both modes */
+.gfo-player-chips ::deep .gfo-player-chips-divider {
+	align-self: stretch;
+	min-height: 0;
 }
 
 /* The ratings' three columns (S-019 #1). 260 px holds the longest name, "Pass rush (finesse)", beside its bar (at 240
@@ -43,7 +51,7 @@
 /* A bar's name beside it, the bar taking the rest */
 .gfo-player-bar {
 	display: grid;
-	grid-template-columns: minmax(0, 1fr) 120px;
+	grid-template-columns: minmax(0, 1fr) 150px;
 	align-items: center;
 	gap: 12px;
 }
@@ -146,4 +154,3 @@
 .gfo-contract-table tbody tr:last-child td {
 	border-bottom: none;
 }
-

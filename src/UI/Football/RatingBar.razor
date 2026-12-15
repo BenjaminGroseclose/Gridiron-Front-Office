@@ -1,7 +1,7 @@
 @using GridironFrontOffice.Application.Players
 <span class="gfo-rating-bar @Class" role="meter" aria-valuemin="0" aria-valuemax="99" aria-valuenow="@_shown"
 aria-label="@Label" @attributes="AdditionalAttributes">
-    <span class="value gfo-num gfo-tier-@_tier.Token()">@_shown</span>
+    <span class="value gfo-tier-chip gfo-tier-@_tier.Token()">@_shown</span>
     <span class="track" aria-hidden="true"><span class="marker" style="--at: @_shown"></span></span>
 </span>
 

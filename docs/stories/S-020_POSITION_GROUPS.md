@@ -12,7 +12,7 @@ On the Player page, the rating groups that count toward the player's OVR are in 
 
 1. **The read model says which groups count:** `PlayerDetailDto.CountedGroups` is the set of groups with any OVR weight at the player's position (`positions.json`'s `ovrWeights`, owner 2026-12-15: "any OVR weight"). For a QB that's Physical, Mental, Passing and Ball carrying; for a kicker Physical, Mental and Special teams. → `PlayerQueriesTests`, every seed-42 player against his position's profile.
 2. **A counted group** shows "Avg" and a `RatingChip` at its heading's right: the plain average of the group's shown ratings (each `OverallCalculator.Display(estimate)`), rounded like any rating and colored by its tier (owner 2026-12-15: "plain average"). Its bars are as S-005 drew them.
-3. **A group that doesn't count** shows "Not used at QB" (the player's position) instead of the chip, and its bars are muted: the value and the marker in a neutral color, not the tier's. `RatingBar` gains `Muted`.
+3. **A group that doesn't count** shows "Not used at QB" (the player's position) instead of the chip, and its bars are muted: the value's chip and the marker in a neutral color, not the tier's (the number is a chip since [D-108](../DECISIONS.md#d-108-an-attribute-bars-number-is-a-tier-chip)). `RatingBar` gains `Muted`.
 4. The Ratings heading has "42 attributes · groups that matter for QB in full color" at its right.
 5. `/_gallery/player` shows a QB, a kicker and a TE (five counted groups, as many as any position has). Checked in the pane, in Dark and Light: a muted value still reaches 4.5:1 on Surface 1.
 
@@ -20,7 +20,7 @@ On the Player page, the rating groups that count toward the player's OVR are in 
 
 - `Application/Players/PlayerReadModels.cs`: `PlayerDetailDto` gains `IReadOnlySet<AttributeGroup> CountedGroups`, filled by `GetPlayerAsync` from the position's profile.
 - `UI/Football/RatingBar.razor`: `[Parameter] public bool Muted`, which adds the class `is-muted`.
-- In `ratings`, each `section[data-group]` carries `data-counted="true"` or `"false"`; a counted group's chip is its `.gfo-tier-chip`.
+- In `ratings`, each `section[data-group]` carries `data-counted="true"` or `"false"`; a counted group's average is the `RatingChip` with `data-testid="group-average"` (every bar's number is a `.gfo-tier-chip` too, since D-108).
 
 ## Notes
 

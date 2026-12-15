@@ -40,6 +40,20 @@ public sealed class RatingBarTests : BunitContext
 		cut.Find("[role=meter]").GetAttribute("aria-valuenow").ShouldBe(shown);
 	}
 
+	[Theory]
+	[InlineData(42.0, "42", "poor")]
+	[InlineData(88.0, "88", "good")]
+	public void The_number_is_a_tier_chip(double estimate, string shown, string tier)   // S-021 #1, D-108
+	{
+		var cut = Render<RatingBar>(p => p.Add(b => b.Value, new PerceivedRating(estimate, 0)));
+
+		var value = cut.Find("[role=meter] .value");
+		value.ClassList.ShouldContain("gfo-tier-chip", "The same pill as RatingChip.");
+		value.ClassList.ShouldContain($"gfo-tier-{tier}");
+		value.TextContent.ShouldBe(shown);
+		cut.FindAll(".gfo-tier-chip").Count.ShouldBe(1, "One chip, the number: the track stays a track.");
+	}
+
 	[Fact]
 	public void The_track_is_hidden_from_assistive_technology_and_an_unlabelled_bar_has_no_name()
 	{
