@@ -18,11 +18,17 @@
 	color: var(--colorNeutralForeground1);
 }
 
-/* The eight groups as columns that wrap: four across at 1,440 px. 260 px holds the longest name, "Pass rush
-   (finesse)", beside its bar: at 240 it clipped (S-005's gallery check) */
-.gfo-player-groups {
+/* The ratings' three columns (S-019 #1). 260 px holds the longest name, "Pass rush (finesse)", beside its bar (at 240
+   it clipped, S-005's gallery check); a card too narrow for three wraps them */
+.gfo-player-columns {
 	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+	grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+	gap: 24px 32px;
+}
+
+.gfo-player-column {
+	display: grid;
+	align-content: start;
 	gap: 24px;
 }
 
@@ -48,20 +54,6 @@
 	white-space: nowrap;
 }
 
-/* Measurables, bio and personality side by side; one column under 1,100 px */
-.gfo-player-blocks {
-	display: grid;
-	grid-template-columns: repeat(3, minmax(0, 1fr));
-	gap: 24px;
-	align-items: start;
-}
-
-@media (width < 1100px) {
-	.gfo-player-blocks {
-		grid-template-columns: minmax(0, 1fr);
-	}
-}
-
 /* A list of facts: the label muted on the left, the value on the right */
 .gfo-player-facts {
 	display: grid;
@@ -78,3 +70,80 @@
 	margin: 0;
 	text-align: right;
 }
+
+/* The facts' row (S-019 #2): Measurables and Bio wider than Personality, as the owner's mockup has them, so the
+   measurables' pairs and the draft line have room. One column under 1,200 px, where the pairs would wrap (the DevHost
+   only: the window's minimum is 1,280) */
+.gfo-player-facts-row {
+	display: grid;
+	grid-template-columns: minmax(0, 3fr) minmax(0, 3fr) minmax(0, 2fr);
+	gap: 24px;
+}
+
+@media (width < 1200px) {
+	.gfo-player-facts-row {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+/* The measurables two to a row (S-019 #3), each label muted on the left of its value */
+.gfo-player-pairs {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 8px 20px;
+	margin: 0;
+}
+
+.gfo-player-pair {
+	display: flex;
+	justify-content: space-between;
+	gap: 8px;
+}
+
+.gfo-player-pair dt {
+	color: var(--colorNeutralForeground2);
+}
+
+.gfo-player-pair dd {
+	margin: 0;
+	white-space: nowrap;
+}
+
+/* The contract's table (S-006 #3): a framed plain table, its headings on Surface 3, the season on the left and the
+   money right-aligned in tabular figures. A short list of one to five rows, not a grid screen, so not DataGrid<T> */
+.gfo-contract-frame {
+	overflow-x: auto;
+	border: 1px solid var(--colorNeutralStroke1);
+	border-radius: var(--gfo-radius-s);
+	contain: inline-size;
+}
+
+.gfo-contract-table {
+	width: 100%;
+	border-collapse: collapse;
+	font-variant-numeric: tabular-nums;
+}
+
+.gfo-contract-table th,
+.gfo-contract-table td {
+	padding: 8px 16px;
+	text-align: right;
+	white-space: nowrap;
+	border-bottom: 1px solid var(--colorNeutralStroke2);
+}
+
+.gfo-contract-table th:first-child,
+.gfo-contract-table td:first-child {
+	text-align: left;
+}
+
+.gfo-contract-table th {
+	background: var(--gfo-quiet-fill);
+	color: var(--colorNeutralForeground2);
+	font-weight: 600;
+}
+
+.gfo-contract-table tbody tr:last-child td {
+	border-bottom: none;
+}
+

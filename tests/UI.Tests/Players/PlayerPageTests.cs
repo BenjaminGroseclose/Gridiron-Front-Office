@@ -6,6 +6,7 @@ using GridironFrontOffice.Application.Leagues;
 using GridironFrontOffice.Application.Players;
 using GridironFrontOffice.Core.IDs;
 using GridironFrontOffice.Core.Players;
+using GridironFrontOffice.UI.Components.Formatting;
 using GridironFrontOffice.UI.Components.Theming;
 using GridironFrontOffice.UI.Football;
 using GridironFrontOffice.UI.Menu;
@@ -22,7 +23,9 @@ namespace GridironFrontOffice.UI.Tests.Players;
 /// band, the ratings by group, the measurables, the bio and the personality, each checked against the player's own
 /// detail read; an unknown id; and the page reused from one player to the next, with a load the next id overtook dropped
 /// (the reader sits behind a <see cref="ReadGate{THeld}"/> on the detail). #3, #4 and #5's formats are
-/// <c>AttributeGroupsTests</c> and <c>PlayerTextTests</c>; #11 is the pane's.
+/// <c>AttributeGroupsTests</c> and <c>PlayerTextTests</c>; #11 is the pane's. S-019 lays the page out (the ratings in
+/// three columns, the facts in a row under them) and S-006 adds the contract at its foot, whose words are
+/// <c>ContractTextTests</c>'.
 /// </summary>
 public sealed class PlayerPageTests : RealScreenContext, IClassFixture<GeneratedSeed42>
 {
@@ -100,19 +103,28 @@ public sealed class PlayerPageTests : RealScreenContext, IClassFixture<Generated
 		Squash(cut.Find("h1").TextContent).ShouldBe($"{agent.FirstName} {agent.LastName}");
 	}
 
-	// ---- #2 Ratings ----
+	// ---- #2 Ratings (S-019 #1: three columns, in F-03 §4.2's order) ----
+
+	private static readonly AttributeGroup[][] Columns =
+	[
+		[AttributeGroup.Physical, AttributeGroup.Mental, AttributeGroup.Passing],
+		[AttributeGroup.BallCarrying, AttributeGroup.Receiving, AttributeGroup.Blocking],
+		[AttributeGroup.Defense, AttributeGroup.SpecialTeams],
+	];
 
 	[Fact]
-	public async Task The_ratings_are_the_eight_groups_in_order_each_attribute_a_named_bar()   // #2
+	public async Task The_ratings_are_three_columns_of_groups_each_attribute_a_named_bar()   // S-019 #1
 	{
 		await OpenLeagueAsync(_seed.League);
 		await PickAsync(Yours);
 		var player = await DetailAsync((await FirstOnAsync(Rival)).PlayerID);
 		var cut = await RenderPageAsync(player.Row.PlayerID);
 
-		var sections = cut.Find("[data-testid=ratings]").QuerySelectorAll("section[data-group]");
-		sections.Select(s => s.GetAttribute("data-group")).ShouldBe(Enum.GetValues<AttributeGroup>().Select(g => g.ToString()));
-		foreach (var section in sections)
+		var columns = cut.Find("[data-testid=ratings]").QuerySelectorAll(".gfo-player-column");
+		columns.Select(GroupsIn).ShouldBe(Columns.Select(c => c.Select(g => (string?)g.ToString())),
+			"Physical, Mental, Passing; Ball carrying, Receiving, Blocking; Defense, Special teams.");
+
+		foreach (var section in cut.FindAll("[data-testid=ratings] section[data-group]"))
 		{
 			var group = Enum.Parse<AttributeGroup>(section.GetAttribute("data-group")!);
 			Squash(section.TextContent).ShouldStartWith(group.Text(), Case.Sensitive, "Each group under its name.");
@@ -129,6 +141,28 @@ public sealed class PlayerPageTests : RealScreenContext, IClassFixture<Generated
 
 		cut.FindAll("[data-testid=ratings] .gfo-rating-bar").Count.ShouldBe(42);
 	}
+
+	// ---- S-019 #2 The facts' row ----
+
+	[Fact]
+	public async Task The_facts_are_one_row_after_the_ratings()   // S-019 #2
+	{
+		await OpenLeagueAsync(_seed.League);
+		await PickAsync(Yours);
+		var player = await FirstOnAsync(Yours);
+		var cut = await RenderPageAsync(player.PlayerID);
+
+		var facts = cut.Find("[data-testid=player-facts]");
+		facts.QuerySelectorAll("dl[data-testid]").Select(d => d.GetAttribute("data-testid")).ShouldBe(["measurables", "bio", "personality"]);
+		facts.QuerySelector("[data-testid=ratings]").ShouldBeNull("The ratings are their own card, above the row.");
+
+		// One query, so both come from the same render, in document order
+		cut.FindAll("[data-testid=ratings], [data-testid=player-facts]").Select(e => e.GetAttribute("data-testid"))
+			.ShouldBe(["ratings", "player-facts"], "The facts come after the ratings.");
+	}
+
+	private static IEnumerable<string?> GroupsIn(IElement column) =>
+		column.QuerySelectorAll("section[data-group]").Select(s => s.GetAttribute("data-group"));
 
 	// ---- #5 Measurables ----
 
@@ -265,6 +299,68 @@ public sealed class PlayerPageTests : RealScreenContext, IClassFixture<Generated
 
 		ShouldBeUnknown(cut);
 	}
+
+	// ---- S-006 The contract ----
+
+	[Fact]
+	public async Task The_contract_is_its_span_the_sentence_and_a_row_per_season_left()   // S-006 #2, #3
+	{
+		await OpenLeagueAsync(_seed.League);
+		await PickAsync(Yours);
+		// A season already past, two or more left, a bonus in each, and both a $0 and a guaranteed season left: the rows
+		// must start at this season, and no two money columns can trade places unseen
+		var player = await FindAsync(d => d.Contract is { } c && c.Seasons.Count > c.YearsLeft && c.YearsLeft >= 2
+			&& Left(c).All(s => s.ProratedBonus > 0) && Left(c).Any(s => s.GuaranteedAmount == 0) && Left(c).Any(s => s.GuaranteedAmount > 0),
+			"a deal with a past season, a bonus, and both a $0 and a guaranteed season left");
+		var contract = player.Contract.ShouldNotBeNull();
+		var cut = await RenderPageAsync(player.Row.PlayerID);
+
+		var card = cut.Find("[data-testid=contract]");
+		var text = Squash(card.TextContent);
+		text.ShouldStartWith($"Contract · {contract.SignedSeason}–{contract.SignedSeason + contract.Years - 1}", Case.Sensitive, "The deal's span.");
+		text.ShouldContain("This season on");
+		text.ShouldContain($"{contract.YearsLeft} years left · {Money.Format(contract.Apy)} APY · cap hit this season {Money.Format(contract.CapHit)} · "
+			+ $"{Money.Format(contract.GuaranteedLeft)} guaranteed remaining");
+
+		var table = card.QuerySelectorAll("table").ShouldHaveSingleItem();
+		table.QuerySelectorAll("thead th").Select(h => Squash(h.TextContent)).ShouldBe(["Season", "Base", "Bonus (prorated)", "Guaranteed", "Cap hit"]);
+		var rows = table.QuerySelectorAll("tbody tr").Select(r => string.Join(" | ", r.QuerySelectorAll("td").Select(d => Squash(d.TextContent))));
+		rows.ShouldBe(Left(contract).Select(s => string.Join(" | ",
+			s.Season.ToString(CultureInfo.InvariantCulture), Dollars(s.BaseSalary), Dollars(s.ProratedBonus), Dollars(s.GuaranteedAmount), Dollars(s.CapHit))),
+			"This season and the ones left, each with its money, and a dash for $0.");
+	}
+
+	[Fact]
+	public async Task The_contract_comes_last_after_the_facts()   // S-006 #4
+	{
+		await OpenLeagueAsync(_seed.League);
+		await PickAsync(Yours);
+		var player = await FirstOnAsync(Yours);
+		var cut = await RenderPageAsync(player.PlayerID);
+
+		// One query, so all three come from the same render, in document order
+		cut.FindAll("[data-testid=ratings], [data-testid=player-facts], [data-testid=contract]").Select(e => e.GetAttribute("data-testid"))
+			.ShouldBe(["ratings", "player-facts", "contract"]);
+		cut.Find("[data-testid=player-facts]").QuerySelector("[data-testid=contract]").ShouldBeNull("The contract is its own card, under the facts' row.");
+	}
+
+	[Fact]
+	public async Task A_free_agent_has_no_contract()   // S-006 #5
+	{
+		await OpenLeagueAsync(_seed.League);
+		await PickAsync(Yours);
+		var agent = (await Players.GetLeaguePlayersAsync(Ct)).First(p => p.TeamID is null);
+		var cut = await RenderPageAsync(agent.PlayerID);
+
+		cut.FindAll("[data-testid=contract]").ShouldBeEmpty();
+		Squash(cut.Markup).ShouldNotContain("APY");
+	}
+
+	/// <summary>This season and the ones left, by the seed's own season rather than the read model's count.</summary>
+	private IEnumerable<ContractYearDto> Left(ContractSummaryDto contract) => contract.Seasons.Where(s => s.Season >= _seed.League.Season);
+
+	/// <summary>A table cell's money, as S-006 #3 writes it.</summary>
+	private static string Dollars(long dollars) => dollars == 0 ? "—" : Money.Format(dollars);
 
 	// ---- #8 to #10 ----
 

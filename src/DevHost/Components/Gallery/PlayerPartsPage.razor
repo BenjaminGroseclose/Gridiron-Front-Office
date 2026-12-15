@@ -1,12 +1,14 @@
 @page "/_gallery/player"
 @using GridironFrontOffice.UI.Players
+@using GridironFrontOffice.Core.Contracts
 @inject ISeedData Seed
 <PageTitle>Player · Gallery</PageTitle>
 
 <h1 class="gallery-title gfo-display">Player</h1>
 
 @* S-005 #11: the Player page's blocks from sample DTOs, so no league has to be open: your player, a rival's, a free
-   agent, a rookie and an undrafted player. The bands carry h1s here only because the profile's name is one. *@
+   agent, a rookie and an undrafted player, each with a contract but the free agent (S-006 #6), seen in the 2031
+   season. The bands carry h1s here only because the profile's name is one. *@
 @foreach (var sample in _samples)
 {
     <GallerySection Title="@sample.Title" Plain="true" Check="@sample.Check">
@@ -29,29 +31,29 @@
         _samples =
         [
             new("Your player",
-                "The band in your team's colors with its crest; the pill, #12 and your team as a link under the name; the two chips on their tray at the right. The personality shows each level.",
+                "The band in your team's colors with its crest; the pill, #12 and your team as a link under the name; the two chips on their tray at the right. The personality shows each level. The contract: “Contract · 2030–2033”, “3 years left · $12.4M APY · cap hit this season $14.1M · $9.0M guaranteed remaining”, and three rows from 2031 (2030 is past), 2033's guarantee a dash.",
                 Detail(1, "Marcus", "Okafor", Position.QB, 12, 27, yours.TeamID, 84, PotentialGrade.A, 4, new(2027, 2, 41, yours.TeamID),
-                    new DateOnly(2004, 3, 4), "Austin", "TX", "Lakeshore State", known: true, height: 74, weight: 222, forty: 4.71),
+                    new DateOnly(2004, 3, 4), "Austin", "TX", "Lakeshore State", known: true, height: 74, weight: 222, forty: 4.71, contract: Veteran),
                 yours, yours),
             new("A rival's player",
-                "The rival's colors and crest. The draft line links the drafting team (yours here). Every personality trait reads “Unknown”.",
+                "The rival's colors and crest. The draft line links the drafting team (yours here). Every personality trait reads “Unknown”. The widest contract: five seasons left at up to $38.5M, “Contract · 2031–2035”.",
                 Detail(2, "Dante", "Lindqvist", Position.WR, 81, 25, rival.TeamID, 77, PotentialGrade.BPlus, 3, new(2028, 1, 9, yours.TeamID),
-                    new DateOnly(2006, 11, 21), "Tacoma", "WA", "Pine Ridge", known: false, height: 72, weight: 196, forty: 4.38),
+                    new DateOnly(2006, 11, 21), "Tacoma", "WA", "Pine Ridge", known: false, height: 72, weight: 196, forty: 4.38, contract: Star),
                 rival, yours),
             new("A free agent",
-                "A neutral band: Surface 3, the normal text color, no crest and no link, “Free agent” under the name. The chips' tray still sits apart from the band. Personality “Unknown”.",
+                "A neutral band: Surface 3, the normal text color, no crest and no link, “Free agent” under the name. The chips' tray still sits apart from the band. Personality “Unknown”. No contract card at all.",
                 Detail(3, "Isaiah", "Moreau", Position.LB, null, 31, null, 66, PotentialGrade.CMinus, 9, new(2022, 4, 118, rival.TeamID),
                     new DateOnly(2000, 7, 30), "Dayton", "OH", "Central Plains", known: false, height: 73, weight: 238, forty: 4.66),
                 null, rival),
             new("A rookie",
-                "Experience reads “Rookie”. A young player's potential chip can sit well above his OVR.",
+                "Experience reads “Rookie”. A young player's potential chip can sit well above his OVR. A rookie deal signed this season: four rows, “4 years left”.",
                 Detail(4, "Kenji", "Abernathy", Position.CB, 24, 22, yours.TeamID, 64, PotentialGrade.APlus, 0, new(2031, 1, 7, yours.TeamID),
-                    new DateOnly(2009, 1, 15), "Mobile", "AL", "Gulf Coast", known: true, height: 71, weight: 188, forty: 4.34),
+                    new DateOnly(2009, 1, 15), "Mobile", "AL", "Gulf Coast", known: true, height: 71, weight: 188, forty: 4.34, contract: Rookie),
                 yours, yours),
             new("An undrafted player",
-                "The draft line reads “Undrafted”, with no link. Experience is plural (“2 seasons”).",
+                "The draft line reads “Undrafted”, with no link. Experience is plural (“2 seasons”). A minimum deal in its last season: “1 year left”, “$0 guaranteed remaining”, and one row whose bonus and guarantee are dashes.",
                 Detail(5, "Ezra", "Whitlock", Position.TE, 86, 25, yours.TeamID, 71, PotentialGrade.C, 2, null,
-                    new DateOnly(2006, 5, 2), "Boise", "ID", "Highland Tech", known: true, height: 77, weight: 251, forty: 4.79),
+                    new DateOnly(2006, 5, 2), "Boise", "ID", "Highland Tech", known: true, height: 77, weight: 251, forty: 4.79, contract: Minimum),
                 yours, null),
         ];
     }
@@ -59,10 +61,10 @@
     // A made-up detail read. The ratings spread from the 40s to the high 90s so every tier's bar shows somewhere.
     private static PlayerDetailDto Detail(int id, string first, string last, Position position, int? number, int age,
         TeamID? team, int overall, PotentialGrade grade, int experience, DraftInfoDto? draft, DateOnly born, string town,
-        string state, string college, bool known, double height, double weight, double forty)
+        string state, string college, bool known, double height, double weight, double forty, ContractSummaryDto? contract = null)
     {
         var row = new PlayerRowDto(new PlayerID(id), first, last, position, number, age, team, new PerceivedRating(overall, 0),
-            new PotentialRange(grade, grade, grade), "Sample", team is null ? null : 4_250_000);
+            new PotentialRange(grade, grade, grade), "Sample", contract?.CapHit);
         var attributes = Enum.GetValues<PlayerAttribute>()
             .ToDictionary(a => a, a => new PerceivedRating(40 + (((int)a * 37) + (id * 11)) % 59, 0));
         var measurables = new Dictionary<Measurable, double>
@@ -82,8 +84,44 @@
         var personality = known
             ? Enum.GetValues<PersonalityTrait>().ToDictionary(t => t, t => (TraitLevel)(((int)t + id) % 3))
             : null;
-        return new PlayerDetailDto(row, born, college, town, state, experience, draft, measurables, attributes, personality, null);
+        return new PlayerDetailDto(row, born, college, town, state, experience, draft, measurables, attributes, personality, contract);
     }
+
+    // S-006's sample contracts, seen in 2031. The owner's mockup deal: signed 2030 for four seasons, so 2030 is past.
+    private static readonly ContractSummaryDto Veteran = new(ContractType.Veteran, 2030, 4, 49_600_000, 12_400_000, 14_100_000, 3, 9_000_000,
+    [
+        new(2030, 9_000_000, 3_000_000, 9_000_000, 12_000_000),
+        new(2031, 11_100_000, 3_000_000, 6_000_000, 14_100_000),
+        new(2032, 11_400_000, 3_000_000, 3_000_000, 14_400_000),
+        new(2033, 5_700_000, 3_000_000, 0, 8_700_000),
+    ]);
+
+    // The widest table: five seasons, all left, near the top of the market
+    private static readonly ContractSummaryDto Star = new(ContractType.Veteran, 2031, 5, 150_000_000, 30_000_000, 21_500_000, 5, 95_000_000,
+    [
+        new(2031, 13_500_000, 8_000_000, 21_500_000, 21_500_000),
+        new(2032, 24_000_000, 8_000_000, 32_000_000, 32_000_000),
+        new(2033, 27_500_000, 8_000_000, 35_500_000, 35_500_000),
+        new(2034, 30_500_000, 8_000_000, 6_000_000, 38_500_000),
+        new(2035, 14_500_000, 8_000_000, 0, 22_500_000),
+    ]);
+
+    // A first-round rookie deal signed this season: every season left
+    private static readonly ContractSummaryDto Rookie = new(ContractType.Rookie, 2031, 4, 18_240_000, 4_560_000, 4_240_000, 4, 13_360_000,
+    [
+        new(2031, 840_000, 3_400_000, 4_240_000, 4_240_000),
+        new(2032, 1_050_000, 3_400_000, 4_450_000, 4_450_000),
+        new(2033, 1_270_000, 3_400_000, 4_670_000, 4_670_000),
+        new(2034, 1_480_000, 3_400_000, 0, 4_880_000),
+    ]);
+
+    // An undrafted player's three-year minimum deal in its last season: no bonus, nothing guaranteed
+    private static readonly ContractSummaryDto Minimum = new(ContractType.Minimum, 2029, 3, 2_745_000, 915_000, 960_000, 1, 0,
+    [
+        new(2029, 840_000, 0, 0, 840_000),
+        new(2030, 945_000, 0, 0, 945_000),
+        new(2031, 960_000, 0, 0, 960_000),
+    ]);
 
     private sealed record Sample(string Title, string Check, PlayerDetailDto Player, TeamIdentityDto? Team, TeamIdentityDto? DraftTeam);
 }

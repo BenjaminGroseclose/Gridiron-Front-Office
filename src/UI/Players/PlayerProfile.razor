@@ -3,7 +3,7 @@
 @using GridironFrontOffice.Core.Players
 
 @* A player's whole profile (S-005, F-03 §8): the band, the ratings by group, the measurables, the bio and the
-   personality, from one detail read. The page loads it; the gallery feeds it sample DTOs. The contract is S-006's. *@
+   personality, from one detail read. The page loads it; the gallery feeds it sample DTOs. S-019 lays it out, and S-006 adds the contract at its foot. *@
 <FluentStack Orientation="Orientation.Vertical" HorizontalAlignment="HorizontalAlignment.Stretch" VerticalGap="24px">
 	@* The band in the team's colors, neutral for a free agent (#1): the name is the page's h1, the pill, the number and
 	   the team under it, and the two chips at its right end on a tray of the page's Ground, as the Team page's are *@
@@ -33,37 +33,49 @@
 		</ChildContent>
 	</TeamHero>
 
-	@* The eight groups in F-03 §4.2's order, each attribute a bar with its name beside it (#2) *@
+	@* The ratings across the page (S-019 #1): the eight groups in F-03 §4.2's order, in three columns, each attribute a bar
+	   with its name beside it *@
 	<FluentCard Width="100%" Shadow="CardShadow.None" Padding="@Padding.All5">
 		<FluentText As="TextTag.H2" Size="TextSize.Size400" Weight="TextWeight.Semibold" Block="true" Margin="@Margin.Bottom3">Ratings</FluentText>
-		<div class="gfo-player-groups" data-testid="ratings">
-			@foreach (var group in Groups)
+		<div class="gfo-player-columns" data-testid="ratings">
+			@foreach (var groups in Columns)
 			{
-				<section class="gfo-player-group" data-group="@group">
-					<FluentText As="TextTag.H3" Size="TextSize.Size300" Weight="TextWeight.Semibold" Block="true" Margin="@Margin.Bottom2">@group.Text()</FluentText>
-					<ul class="gfo-player-bars">
-						@foreach (var rating in AttributeGroups.Members(group))
-						{
-							<li class="gfo-player-bar">
-								<span class="gfo-player-attribute">@rating.Text()</span>
-								<RatingBar Value="Player.Attributes[rating]" Label="@rating.Text()" />
-							</li>
-						}
-					</ul>
-				</section>
+				<div class="gfo-player-column">
+					@foreach (var group in groups)
+					{
+						<section class="gfo-player-group" data-group="@group">
+							<FluentText As="TextTag.H3" Size="TextSize.Size300" Weight="TextWeight.Semibold" Block="true" Margin="@Margin.Bottom2">@group.Text()</FluentText>
+							<ul class="gfo-player-bars">
+								@foreach (var rating in AttributeGroups.Members(group))
+								{
+									<li class="gfo-player-bar">
+										<span class="gfo-player-attribute">@rating.Text()</span>
+										<RatingBar Value="Player.Attributes[rating]" Label="@rating.Text()" />
+									</li>
+								}
+							</ul>
+						</section>
+					}
+				</div>
 			}
 		</div>
 	</FluentCard>
 
-	<div class="gfo-player-blocks">
-		@* Each measurable with its unit, decimals in the current culture (#5) *@
+	@* The facts in a row under them (S-019 #2) *@
+	<div class="gfo-player-facts-row" data-testid="player-facts">
+		@* Each measurable with its unit, two to a row, decimals in the current culture (S-005 #5, S-019 #3) *@
 		<FluentCard Width="100%" Shadow="CardShadow.None" Padding="@Padding.All5">
-			<FluentText As="TextTag.H2" Size="TextSize.Size400" Weight="TextWeight.Semibold" Block="true" Margin="@Margin.Bottom3">Measurables</FluentText>
-			<dl class="gfo-player-facts" data-testid="measurables">
+			<FluentStack HorizontalAlignment="HorizontalAlignment.SpaceBetween" VerticalAlignment="VerticalAlignment.Center" Margin="@Margin.Bottom3">
+				<FluentText As="TextTag.H2" Size="TextSize.Size400" Weight="TextWeight.Semibold">Measurables</FluentText>
+				<FluentText Size="TextSize.Size200" Color="Color.Custom" CustomColor="var(--colorNeutralForeground2)">Combine</FluentText>
+			</FluentStack>
+			<dl class="gfo-player-pairs" data-testid="measurables">
 				@foreach (var measurable in Measurables)
 				{
-					<dt>@measurable.Text()</dt>
-					<dd class="gfo-num">@PlayerText.Measurable(measurable, Player.Measurables[measurable])</dd>
+					<div class="gfo-player-pair">
+						<dt>@measurable.Text()</dt>
+						<dd class="gfo-num">@PlayerText.Measurable(measurable, Player.Measurables[measurable])</dd>
+					</div>
 				}
 			</dl>
 		</FluentCard>
@@ -106,10 +118,55 @@
 			</dl>
 		</FluentCard>
 	</div>
+
+	@* The contract at the foot (S-006, F-12 §8): its span, F-12's sentence, and a row for this season and each one left.
+	   A free agent has none *@
+	@if (Player.Contract is { } contract)
+	{
+		<FluentCard Width="100%" Shadow="CardShadow.None" Padding="@Padding.All5" data-testid="contract">
+			<FluentStack HorizontalAlignment="HorizontalAlignment.SpaceBetween" VerticalAlignment="VerticalAlignment.Center" Margin="@Margin.Bottom2">
+				<FluentText As="TextTag.H2" Size="TextSize.Size400" Weight="TextWeight.Semibold">@ContractText.Heading(contract)</FluentText>
+				<FluentText Size="TextSize.Size200" Color="Color.Custom" CustomColor="var(--colorNeutralForeground2)">This season on</FluentText>
+			</FluentStack>
+			<FluentText Block="true" Margin="@Margin.Bottom4">@ContractText.Line(contract)</FluentText>
+			<div class="gfo-contract-frame">
+				<table class="gfo-contract-table">
+					<thead>
+						<tr>
+							<th scope="col">Season</th>
+							<th scope="col">Base</th>
+							<th scope="col">Bonus (prorated)</th>
+							<th scope="col">Guaranteed</th>
+							<th scope="col">Cap hit</th>
+						</tr>
+					</thead>
+					<tbody>
+						@foreach (var season in ContractText.Rows(contract))
+						{
+							<tr>
+								<td>@season.Season</td>
+								<td>@ContractText.Cell(season.BaseSalary)</td>
+								<td>@ContractText.Cell(season.ProratedBonus)</td>
+								<td>@ContractText.Cell(season.GuaranteedAmount)</td>
+								<td>@ContractText.Cell(season.CapHit)</td>
+							</tr>
+						}
+					</tbody>
+				</table>
+			</div>
+		</FluentCard>
+	}
 </FluentStack>
 
 @code {
-	private static readonly AttributeGroup[] Groups = Enum.GetValues<AttributeGroup>();
+	// The ratings' three columns (S-019 #1): F-03 §4.2's order, flowed 3, 3, 2
+	private static readonly AttributeGroup[][] Columns =
+	[
+		[AttributeGroup.Physical, AttributeGroup.Mental, AttributeGroup.Passing],
+		[AttributeGroup.BallCarrying, AttributeGroup.Receiving, AttributeGroup.Blocking],
+		[AttributeGroup.Defense, AttributeGroup.SpecialTeams],
+	];
+
 	private static readonly Measurable[] Measurables = Enum.GetValues<Measurable>();
 	private static readonly PersonalityTrait[] Traits = Enum.GetValues<PersonalityTrait>();
 

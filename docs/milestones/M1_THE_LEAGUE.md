@@ -69,13 +69,15 @@ The rest of M1 is story cards, in the order of work. A card's status is one word
 | [S-003](../stories/S-003_TEAM_PAGE.md) | Every team has a page | ✅ Done · 2026-12-14 |
 | [S-004](../stories/S-004_HOME.md) | Home shows your team | ✅ Done · 2026-12-14 |
 | [S-005](../stories/S-005_PLAYER_PAGE.md) | A player's full profile | Done · 2026-12-14 |
-| [S-006](../stories/S-006_CONTRACT_BLOCK.md) | A player's contract, season by season | Draft · 2026-11-19 |
+| [S-006](../stories/S-006_CONTRACT_BLOCK.md) | A player's contract, season by season | Done · 2026-12-15 |
 | [S-007](../stories/S-007_PLAYER_PEEK.md) | Every player name opens the peek | Draft · 2026-11-19 |
 | [S-008](../stories/S-008_ROSTER_GRID.md) | A team's roster in a grid | Draft · 2026-11-19 |
 | [S-009](../stories/S-009_ROSTER_PAGE.md) | Browse any roster by team and position | Draft · 2026-11-19 |
 | [S-010](../stories/S-010_GRID_BUDGET.md) | The grid stays fast at 2,000 rows (enabler) | Draft · 2026-11-19 |
 | [S-011](../stories/S-011_COMMAND_PALETTE.md) | Ctrl+K jumps to any player or team (three questions first) | Draft · 2026-11-19 |
 | [S-018](../stories/S-018_WIDER_LEAGUE.md) | A wider league that leans good (D-107) | Draft · 2026-12-14 |
+| [S-019](../stories/S-019_PLAYER_PAGE_COLUMNS.md) | The Player page: the ratings across, the facts in a row | Done · 2026-12-15 |
+| [S-020](../stories/S-020_POSITION_GROUPS.md) | The groups that matter for a player's position | Draft · 2026-12-15 |
 
 ## 4. The work packages in detail
 
