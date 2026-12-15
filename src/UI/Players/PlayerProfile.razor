@@ -39,21 +39,37 @@
 	@* The ratings across the page (S-019 #1): the eight groups in F-03 §4.2's order, in three columns, each attribute a bar
 	   with its name beside it *@
 	<FluentCard Width="100%" Shadow="CardShadow.None" Padding="@Padding.All5">
-		<FluentText As="TextTag.H2" Size="TextSize.Size400" Weight="TextWeight.Semibold" Block="true" Margin="@Margin.Bottom3">Ratings</FluentText>
+		<FluentStack HorizontalAlignment="HorizontalAlignment.SpaceBetween" VerticalAlignment="VerticalAlignment.Center" Margin="@Margin.Bottom3">
+			<FluentText As="TextTag.H2" Size="TextSize.Size400" Weight="TextWeight.Semibold">Ratings</FluentText>
+			@* S-020 #4: which groups are in full color, and why *@
+			<FluentText Size="TextSize.Size200" Color="Color.Custom" CustomColor="var(--colorNeutralForeground2)" data-testid="ratings-note">@($"42 attributes · groups that matter for {Player.Row.Position} in full color")</FluentText>
+		</FluentStack>
 		<div class="gfo-player-columns" data-testid="ratings">
 			@foreach (var groups in Columns)
 			{
 				<div class="gfo-player-column">
 					@foreach (var group in groups)
 					{
-						<section class="gfo-player-group" data-group="@group">
-							<FluentText As="TextTag.H3" Size="TextSize.Size300" Weight="TextWeight.Semibold" Block="true" Margin="@Margin.Bottom2">@group.Text()</FluentText>
+						var counted = Player.CountedGroups.Contains(group);
+						@* S-020: a group the position's OVR weighs shows its average; any other says so and mutes its bars *@
+						<section class="gfo-player-group" data-group="@group" data-counted="@(counted ? "true" : "false")">
+							<FluentStack HorizontalAlignment="HorizontalAlignment.SpaceBetween" VerticalAlignment="VerticalAlignment.Center" Margin="@Margin.Bottom2" Class="gfo-player-group-head">
+								<FluentText As="TextTag.H3" Size="TextSize.Size300" Weight="TextWeight.Semibold">@group.Text()</FluentText>
+								@if (counted)
+								{
+									<span class="gfo-player-average">Avg <RatingChip Value="Average(group)" data-testid="group-average" /></span>
+								}
+								else
+								{
+									<FluentText Size="TextSize.Size200" Color="Color.Custom" CustomColor="var(--colorNeutralForeground2)">@($"Not used at {Player.Row.Position}")</FluentText>
+								}
+							</FluentStack>
 							<ul class="gfo-player-bars">
 								@foreach (var rating in AttributeGroups.Members(group))
 								{
 									<li class="gfo-player-bar">
 										<span class="gfo-player-attribute">@rating.Text()</span>
-										<RatingBar Value="Player.Attributes[rating]" Label="@rating.Text()" />
+										<RatingBar Value="Player.Attributes[rating]" Label="@rating.Text()" Muted="!counted" />
 									</li>
 								}
 							</ul>
@@ -180,6 +196,13 @@
 
 	/// <summary>The team that drafted him, or null when he went undrafted.</summary>
 	[Parameter] public TeamIdentityDto? DraftTeam { get; set; }
+
+	/// <summary>
+	/// A group's average (S-020 #2): the plain mean of its shown ratings, which <c>RatingChip</c> rounds like any rating.
+	/// It's of what the viewer sees, so from M6 it's an average of estimates.
+	/// </summary>
+	private PerceivedRating Average(AttributeGroup group) =>
+		new(AttributeGroups.Members(group).Average(a => (double)OverallCalculator.Display(Player.Attributes[a].Estimate)), 0);
 
 	/// <summary>Accrued seasons (F-03 §4.8): "Rookie" before the first.</summary>
 	private static string Experience(int seasons) => seasons switch

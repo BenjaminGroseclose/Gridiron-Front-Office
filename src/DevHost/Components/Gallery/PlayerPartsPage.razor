@@ -31,7 +31,7 @@
         _samples =
         [
             new("Your player",
-                "The band in your team's colors with its crest; the pill, #12 and your team as a link under the name; the two chips on their tray at the right. The personality shows each level. The contract: “Contract · 2030–2033”, “3 years left · $12.4M APY · cap hit this season $14.1M · $9.0M guaranteed remaining”, and three rows from 2031 (2030 is past), 2033's guarantee a dash.",
+                "The band in your team's colors with its crest; the pill, #12 and your team as a link under the name; the two chips on their tray at the right. The personality shows each level. A QB: Physical, Mental, Passing and Ball carrying have an “Avg” chip; Receiving, Blocking, Defense and Special teams read “Not used at QB”, grey. The contract: “Contract · 2030–2033”, “3 years left · $12.4M APY · cap hit this season $14.1M · $9.0M guaranteed remaining”, and three rows from 2031 (2030 is past), 2033's guarantee a dash.",
                 Detail(1, "Marcus", "Okafor", Position.QB, 12, 27, yours.TeamID, 84, PotentialGrade.A, 4, new(2027, 2, 41, yours.TeamID),
                     new DateOnly(2004, 3, 4), "Austin", "TX", "Lakeshore State", known: true, height: 74, weight: 222, forty: 4.71, contract: Veteran),
                 yours, yours),
@@ -41,9 +41,9 @@
                     new DateOnly(2006, 11, 21), "Tacoma", "WA", "Pine Ridge", known: false, height: 72, weight: 196, forty: 4.38, contract: Star),
                 rival, yours),
             new("A free agent",
-                "A neutral band: Surface 3, the normal text color, no crest and no link, “Free agent” under the name. The chips' tray still sits apart from the band. Personality “Unknown”. No contract card at all.",
-                Detail(3, "Isaiah", "Moreau", Position.LB, null, 31, null, 66, PotentialGrade.CMinus, 9, new(2022, 4, 118, rival.TeamID),
-                    new DateOnly(2000, 7, 30), "Dayton", "OH", "Central Plains", known: false, height: 73, weight: 238, forty: 4.66),
+                "A neutral band: Surface 3, the normal text color, no crest and no link, “Free agent” under the name. The chips' tray still sits apart from the band. Personality “Unknown”. No contract card at all. A kicker: only Physical, Mental and Special teams have an average; the other five groups read “Not used at K”, their chips and markers grey.",
+                Detail(3, "Isaiah", "Moreau", Position.K, null, 31, null, 66, PotentialGrade.CMinus, 9, new(2022, 4, 118, rival.TeamID),
+                    new DateOnly(2000, 7, 30), "Dayton", "OH", "Central Plains", known: false, height: 72, weight: 204, forty: 4.92),
                 null, rival),
             new("A rookie",
                 "Experience reads “Rookie”. A young player's potential chip can sit well above his OVR. A rookie deal signed this season: four rows, “4 years left”.",
@@ -59,7 +59,7 @@
     }
 
     // A made-up detail read. The ratings spread from the 40s to the high 90s so every tier's bar shows somewhere.
-    private static PlayerDetailDto Detail(int id, string first, string last, Position position, int? number, int age,
+    private PlayerDetailDto Detail(int id, string first, string last, Position position, int? number, int age,
         TeamID? team, int overall, PotentialGrade grade, int experience, DraftInfoDto? draft, DateOnly born, string town,
         string state, string college, bool known, double height, double weight, double forty, ContractSummaryDto? contract = null)
     {
@@ -84,7 +84,7 @@
         var personality = known
             ? Enum.GetValues<PersonalityTrait>().ToDictionary(t => t, t => (TraitLevel)(((int)t + id) % 3))
             : null;
-        return new PlayerDetailDto(row, born, college, town, state, experience, draft, measurables, attributes, personality, contract);
+        return new PlayerDetailDto(row, born, college, town, state, experience, draft, measurables, attributes, personality, contract, Counted(position));
     }
 
     // S-006's sample contracts, seen in 2031. The owner's mockup deal: signed 2030 for four seasons, so 2030 is past.
@@ -122,6 +122,10 @@
         new(2030, 945_000, 0, 0, 945_000),
         new(2031, 960_000, 0, 0, 960_000),
     ]);
+
+    // The groups the position's OVR weighs, from the shipped data, as PlayerQueries reads them (S-020)
+    private IReadOnlySet<AttributeGroup> Counted(Position position) =>
+        Seed.Positions.Positions.Single(p => p.Position == position).OvrWeights.Where(w => w.Value > 0).Select(w => w.Key.Of()).ToHashSet();
 
     private sealed record Sample(string Title, string Check, PlayerDetailDto Player, TeamIdentityDto? Team, TeamIdentityDto? DraftTeam);
 }

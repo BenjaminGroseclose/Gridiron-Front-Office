@@ -91,6 +91,35 @@ public sealed class PlayerQueriesTests(QueriedSeed42 league)
 	}
 
 	[Fact]
+	public async Task A_players_counted_groups_are_the_groups_his_positions_OVR_weighs()   // S-020 #1
+	{
+		var problems = new List<string>();
+		var seen = new Dictionary<Position, string>();
+
+		foreach (var (p, _) in league.Everyone())
+		{
+			var detail = (await league.Players.GetPlayerAsync(new PlayerID(p.Slot + 1), Ct)).ShouldNotBeNull();
+			var expected = Groups(league.Profile(p.Position).OvrWeights.Where(w => w.Value > 0).Select(w => w.Key.Of()));
+			var actual = Groups(detail.CountedGroups);
+			if (actual != expected)
+			{
+				problems.Add($"Player {p.Slot + 1} ({p.Position}): {actual}, not {expected}");
+			}
+
+			seen.TryAdd(p.Position, actual);
+		}
+
+		problems.Take(20).ShouldBeEmpty();
+
+		// The card's own examples, by name, so a wrong weight table can't agree with itself
+		seen[Position.QB].ShouldBe("Physical, Mental, Passing, BallCarrying");
+		seen[Position.K].ShouldBe("Physical, Mental, SpecialTeams");
+	}
+
+	/// <summary>A set of groups as text in the enum's order.</summary>
+	private static string Groups(IEnumerable<AttributeGroup> groups) => string.Join(", ", groups.Distinct().Order());
+
+	[Fact]
 	public void Before_the_pick_no_one_shows_a_personality_not_even_the_team_the_user_picks_later()
 	{
 		league.UserTeamBeforePick.Count.ShouldBe(53);

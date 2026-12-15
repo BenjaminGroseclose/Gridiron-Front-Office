@@ -21,3 +21,13 @@
 	background: var(--gfo-accent);
 	transform: translate(-50%, -50%);
 }
+
+/* A rating the player's position doesn't weigh (S-020): the chip and the marker neutral, not the tier's and the accent.
+   Foreground 2 keeps the chip's text above 4.5:1 on its tint, as the muted labels are */
+.gfo-rating-bar.is-muted .value {
+	--gfo-tier: var(--colorNeutralForeground2);
+}
+
+.gfo-rating-bar.is-muted .marker {
+	background: var(--colorNeutralForeground3);
+}

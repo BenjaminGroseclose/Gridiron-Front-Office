@@ -23,7 +23,7 @@ namespace GridironFrontOffice.UI.Tests.Players;
 /// band, the ratings by group, the measurables, the bio and the personality, each checked against the player's own
 /// detail read; an unknown id; and the page reused from one player to the next, with a load the next id overtook dropped
 /// (the reader sits behind a <see cref="ReadGate{THeld}"/> on the detail). #3, #4 and #5's formats are
-/// <c>AttributeGroupsTests</c> and <c>PlayerTextTests</c>; #11 is the pane's. S-019 lays the page out (the ratings in
+/// <c>AttributeGroupsTests</c> and <c>PlayerTextTests</c>; #11 is the pane's. S-020 marks the groups the player's position weighs. S-019 lays the page out (the ratings in
 /// three columns, the facts in a row under them) and S-006 adds the contract at its foot, whose words are
 /// <c>ContractTextTests</c>'.
 /// </summary>
@@ -140,6 +140,61 @@ public sealed class PlayerPageTests : RealScreenContext, IClassFixture<Generated
 		}
 
 		cut.FindAll("[data-testid=ratings] .gfo-rating-bar").Count.ShouldBe(42);
+	}
+
+	// ---- S-020 The groups that matter for the position ----
+
+	[Theory]
+	[InlineData(Position.QB, new[] { AttributeGroup.Physical, AttributeGroup.Mental, AttributeGroup.Passing, AttributeGroup.BallCarrying })]
+	[InlineData(Position.K, new[] { AttributeGroup.Physical, AttributeGroup.Mental, AttributeGroup.SpecialTeams })]
+	public async Task Counted_groups_show_their_average_and_the_rest_are_not_used_at_the_position(Position position, AttributeGroup[] counted)   // S-020 #1 to #3
+	{
+		await OpenLeagueAsync(_seed.League);
+		await PickAsync(Yours);
+		var player = await FindAsync(d => d.Row.Position == position, $"a rostered {position}");
+		var cut = await RenderPageAsync(player.Row.PlayerID);
+
+		foreach (var section in cut.FindAll("[data-testid=ratings] section[data-group]"))
+		{
+			var group = Enum.Parse<AttributeGroup>(section.GetAttribute("data-group")!);
+			var members = AttributeGroups.Members(group);
+			var bars = section.QuerySelectorAll(".gfo-rating-bar");
+			var text = Squash(section.TextContent);
+			if (counted.Contains(group))
+			{
+				section.GetAttribute("data-counted").ShouldBe("true", $"{group} counts at {position}.");
+				// The plain average of the shown ratings, rounded like any rating, in its tier's chip
+				var average = OverallCalculator.Display(members.Average(a => (double)Shown(player.Attributes[a])));
+				var chip = section.QuerySelectorAll("[data-testid=group-average]").ShouldHaveSingleItem();
+				Squash(chip.TextContent).ShouldBe(average.ToString(CultureInfo.InvariantCulture), $"{group}'s average");
+				chip.ClassList.ShouldContain($"gfo-tier-{RatingTiers.Of(average).Token()}");
+				text.ShouldContain($"Avg {average}");
+				text.ShouldNotContain("Not used");
+				bars.ShouldAllBe(b => !b.ClassList.Contains("is-muted"), $"{group}'s bars are in full color.");
+			}
+			else
+			{
+				section.GetAttribute("data-counted").ShouldBe("false", $"{group} doesn't count at {position}.");
+				section.QuerySelectorAll("[data-testid=group-average]").ShouldBeEmpty();
+				text.ShouldContain($"Not used at {position}");
+				bars.ShouldAllBe(b => b.ClassList.Contains("is-muted"), $"{group}'s bars are muted.");
+			}
+		}
+
+		cut.FindAll("[data-testid=ratings] section[data-counted=true]").Count.ShouldBe(counted.Length);
+	}
+
+	[Theory]
+	[InlineData(Position.QB)]
+	[InlineData(Position.K)]
+	public async Task The_ratings_note_names_the_position(Position position)   // S-020 #4
+	{
+		await OpenLeagueAsync(_seed.League);
+		await PickAsync(Yours);
+		var player = await FindAsync(d => d.Row.Position == position, $"a rostered {position}");
+		var cut = await RenderPageAsync(player.Row.PlayerID);
+
+		Squash(cut.Find("[data-testid=ratings-note]").TextContent).ShouldBe($"42 attributes · groups that matter for {position} in full color");
 	}
 
 	// ---- S-019 #2 The facts' row ----

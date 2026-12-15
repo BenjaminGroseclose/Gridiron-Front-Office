@@ -1,3 +1,4 @@
+using System.Collections.Frozen;
 using System.Globalization;
 using GridironFrontOffice.Application.Data;
 using GridironFrontOffice.Application.Leagues;
@@ -16,6 +17,12 @@ public sealed class PlayerQueries(ISaveReader reader, IPerception perception, IS
 	ILogger<PlayerQueries> log)
 {
 	private readonly Dictionary<Position, PositionProfile> _profiles = data.Positions.Positions.ToDictionary(p => p.Position);
+
+	// The groups each position's OVR weighs at all (S-020, owner: "any OVR weight"): a QB's are Physical, Mental, Passing
+	// and Ball carrying. Read once, shared by every detail: the sets are frozen.
+	private readonly Dictionary<Position, IReadOnlySet<AttributeGroup>> _counted = data.Positions.Positions.ToDictionary(
+		p => p.Position,
+		p => (IReadOnlySet<AttributeGroup>)p.OvrWeights.Where(w => w.Value > 0).Select(w => w.Key.Of()).ToFrozenSet());
 
 	/// <summary>
 	/// A team's active players, by position (the enum's order), then OVR estimate descending, then last and first name
@@ -159,7 +166,8 @@ public sealed class PlayerQueries(ISaveReader reader, IPerception perception, IS
 				measurables,
 				playerPerception.Attributes,
 				playerPerception.Personality,
-				contractSummary
+				contractSummary,
+				_counted[player.Position]
 			);
 		}, cancellationToken).ConfigureAwait(false);
 

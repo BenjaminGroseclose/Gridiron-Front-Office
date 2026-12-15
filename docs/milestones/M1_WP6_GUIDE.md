@@ -194,7 +194,8 @@ public sealed record PlayerDetailDto(PlayerRowDto Row, DateOnly BirthDate, strin
     IReadOnlyDictionary<Measurable, double> Measurables,
     IReadOnlyDictionary<PlayerAttribute, PerceivedRating> Attributes,
     IReadOnlyDictionary<PersonalityTrait, TraitLevel>? Personality,   // null: "Unknown"
-    ContractSummaryDto? Contract);                                    // null for a free agent
+    ContractSummaryDto? Contract,                                     // null for a free agent
+    IReadOnlySet<AttributeGroup> CountedGroups);                      // the groups his position's OVR weighs (S-020)
 
 public sealed record DraftInfoDto(int Season, int Round, int Pick, TeamID Team);   // null when undrafted
 

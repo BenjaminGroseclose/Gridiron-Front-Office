@@ -55,6 +55,18 @@ public sealed class RatingBarTests : BunitContext
 	}
 
 	[Fact]
+	public void A_muted_bar_carries_is_muted_and_keeps_its_chip()   // S-020 #3
+	{
+		var muted = Render<RatingBar>(p => p.Add(b => b.Value, new PerceivedRating(88, 0)).Add(b => b.Muted, true));
+		var plain = Render<RatingBar>(p => p.Add(b => b.Value, new PerceivedRating(88, 0)));
+
+		muted.Find("[role=meter]").ClassList.ShouldContain("is-muted");
+		muted.Find(".value").ClassList.ShouldContain("gfo-tier-chip", "Still a chip, colored neutral by its stylesheet.");
+		muted.Find(".value").TextContent.ShouldBe("88");
+		plain.Find("[role=meter]").ClassList.ShouldNotContain("is-muted");
+	}
+
+	[Fact]
 	public void The_track_is_hidden_from_assistive_technology_and_an_unlabelled_bar_has_no_name()
 	{
 		var cut = Render<RatingBar>(p => p.Add(b => b.Value, new PerceivedRating(70, 0)));

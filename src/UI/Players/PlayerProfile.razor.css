@@ -48,6 +48,20 @@
 	list-style: none;
 }
 
+/* A counted group's average beside its name (S-020 #2): "Avg" muted, then the chip */
+/* S-020: a head with an Avg chip and one with "Not used at …" stand the same height, so groups side by side line up */
+.gfo-player-group ::deep .gfo-player-group-head {
+	min-height: 22px;
+}
+
+.gfo-player-average {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	font-size: 12px;
+	color: var(--colorNeutralForeground2);
+}
+
 /* A bar's name beside it, the bar taking the rest */
 .gfo-player-bar {
 	display: grid;
